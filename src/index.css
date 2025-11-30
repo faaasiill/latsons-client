@@ -1,0 +1,74 @@
+@import url("https://fonts.cdnfonts.com/css/satoshi");
+@import "tailwindcss";
+* {
+    font-family: "Satoshi", sans-serif;
+}
+
+body {
+    background: black;
+}
+
+.global-blur {
+    position: fixed;
+    inset: 0;
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    background: rgba(0, 0, 0, 0.1);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Your app stays below the notch */
+#root-wrapper {
+    position: relative;
+    z-index: 1;
+    padding-top: env(safe-area-inset-top);
+}
+
+.moving-grid {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+            rgba(255, 255, 255, 0.09) 1px,
+            transparent 1px
+        ),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 150px 150px;
+    animation: gridMove 10s linear infinite;
+}
+
+@keyframes gridMove {
+    0% {
+        background-position: 0 0;
+    }
+    100% {
+        background-position: 200px 200px;
+    }
+}
+
+.gradient-text {
+    background: linear-gradient(to bottom, #2b2b2b, #ffffff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+
+
+/* hint the browser for elements that change with transforms */
+#smooth-content,
+#smooth-content * {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* for heavy background images: avoid reflows by using transforms for parallax */
+.card img {
+  transform: translateZ(0);
+}
+
+/* lazy-load images where possible */
+img {
+  image-rendering: auto;
+}
