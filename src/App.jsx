@@ -9,7 +9,7 @@ import ContactUs from "./pages/contact/ContactUs";
 import SignUp from "./pages/login/SignUp";
 import Login from "./pages/login/Login";
 import { lazy } from "react";
-const Admin = lazy(() => import("./pages/admin/Admin"))
+const Admin = lazy(() => import("./pages/admin/Admin"));
 const Terms = lazy(() => import("./pages/login/Terms"));
 
 const App = () => {
@@ -18,7 +18,7 @@ const App = () => {
             <Route element={<MainLayout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/products" element={<Products />} />
-                <Route path="/productsDetails/" element={<ProductDetails />} />
+                <Route path="/products/:id" element={<ProductDetails />} />
                 <Route path="/aboutUs" element={<AboutUs />} />
                 <Route path="/contactUs" element={<ContactUs />} />
             </Route>
@@ -26,7 +26,7 @@ const App = () => {
             <Route path="/login" element={<Login />} />
             <Route path="/terms" element={<Terms />} />
 
-            <Route path="/admin" element={ <Admin/> } />
+            <Route path="/admin" element={<Admin />} />
         </Routes>
     );
 };

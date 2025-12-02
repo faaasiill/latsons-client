@@ -1,140 +1,149 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getAllProductsA } from "../../firebase/productService";
+import { useAlert } from "../../context/AlertContext";
+import { useNavigate } from "react-router-dom";
 
 const List = () => {
     const [activeTab, setActiveTab] = useState("mobiles");
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [lastDoc, setLastDoc] = useState(null);
+    const [hasMore, setHasMore] = useState(true);
+
+    const [selectedColor, setSelectedColor] = useState({}); 
+    // { productId: colorName }
+
+    const { showAlert } = useAlert();
+    const navigate = useNavigate();
+
+    // get available colors
+    const extractColors = useCallback((product) => {
+        if (!product?.variants) return [];
+        const colorSet = new Set();
+
+        product.variants.forEach((v) => {
+            if (v.attributes) {
+                Object.keys(v.attributes).forEach((key) => colorSet.add(key));
+            }
+        });
+
+        return [...colorSet];
+    }, []);
+
+    // safe color value
+    const resolveColor = useCallback((color) => {
+        if (!color) return "#999";
+        const value = color.trim().toLowerCase();
+        const hexRegex = /^#([0-9a-f]{3,8})$/i;
+        if (hexRegex.test(value)) return value;
+
+        const tmp = document.createElement("div");
+        tmp.style.color = value;
+        if (tmp.style.color) return value;
+
+        return "#999";
+    }, []);
+
+    // fetch products
+    const fetchProducts = useCallback(
+        async (loadMore = false) => {
+            if (loading || (loadMore && !hasMore)) return;
+
+            loadMore ? setLoadingMore(true) : setLoading(true);
+
+            try {
+                const category = activeTab;
+                const result = await getAllProductsA({
+                    category,
+                    isListed: true,
+                    limitCount: 8,
+                    lastVisible: loadMore ? lastDoc : null,
+                });
+
+                setLastDoc(result.lastVisible);
+                setHasMore(result.products.length === 8);
+
+                if (loadMore) {
+                    setProducts((prev) => [...prev, ...result.products]);
+                } else {
+                    setProducts(result.products);
+                }
+            } catch (error) {
+                showAlert("error", error.message || "Failed to fetch products");
+            } finally {
+                loadMore ? setLoadingMore(false) : setLoading(false);
+            }
+        },
+        [activeTab, loading, hasMore, lastDoc, showAlert]
+    );
+
+    useEffect(() => {
+        setProducts([]);
+        setLastDoc(null);
+        setHasMore(true);
+        fetchProducts();
+    }, [activeTab]);
+
+    // price for selected color
+    const getDisplayPrice = useCallback(
+        (product) => {
+            const selected = selectedColor[product.id];
+
+            // if color selected - filter variants for this color
+            const variants = selected
+                ? product.variants.filter((v) => Object.keys(v.attributes)[0] === selected)
+                : product.variants;
+
+            const active = variants.filter((v) => v.active);
+
+            if (active.length === 0) return "Out of Stock";
+
+            const min = Math.min(...active.map((v) => v.price));
+
+            return new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR",
+                maximumFractionDigits: 0,
+            }).format(min);
+        },
+        [selectedColor]
+    );
+
+    // image for selected color
+    const getDisplayImage = useCallback(
+        (product) => {
+            const selected = selectedColor[product.id];
+
+            if (selected) {
+                const match = product.variants.find(
+                    (v) => Object.keys(v.attributes)[0] === selected
+                );
+                if (match?.images?.[0]) return match.images[0];
+            }
+
+            if (product.baseImages?.length > 0) return product.baseImages[0];
+            if (product.variants?.[0]?.images?.[0])
+                return product.variants[0].images[0];
+
+            return "https://via.placeholder.com/400x400?text=No+Image";
+        },
+        [selectedColor]
+    );
+
+    // swipe handlers
     const [touchStart, setTouchStart] = useState(null);
     const [touchEnd, setTouchEnd] = useState(null);
 
-    const mobiles = [
-        {
-            id: 1,
-            name: "iPhone 15 Pro Max",
-            price: "$1,199",
-            image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&q=80",
-            colors: ["Titanium", "Blue", "White", "Black"],
-        },
-        {
-            id: 2,
-            name: "iPhone 15 Pro",
-            price: "$999",
-            image: "https://images.unsplash.com/photo-1696446702283-eb decba3a215?w=800&q=80",
-            colors: ["Titanium", "Blue", "White", "Black"],
-        },
-        {
-            id: 3,
-            name: "iPhone 15 Plus",
-            price: "$899",
-            image: "https://images.unsplash.com/photo-1592286927505-34070a47a9ca?w=800&q=80",
-            colors: ["Pink", "Yellow", "Green", "Blue", "Black"],
-        },
-        {
-            id: 4,
-            name: "iPhone 15",
-            price: "$799",
-            image: "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?w=800&q=80",
-            colors: ["Pink", "Yellow", "Green", "Blue", "Black"],
-        },
-        {
-            id: 5,
-            name: "iPhone 15 Pro Max",
-            price: "$1,199",
-            image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&q=80",
-            colors: ["Titanium", "Blue", "White", "Black"],
-        },
-        {
-            id: 6,
-            name: "iPhone 15 Pro",
-            price: "$999",
-            image: "https://images.unsplash.com/photo-1696446702283-eb decba3a215?w=800&q=80",
-            colors: ["Titanium", "Blue", "White", "Black"],
-        },
-        {
-            id: 7,
-            name: "iPhone 15 Plus",
-            price: "$899",
-            image: "https://images.unsplash.com/photo-1592286927505-34070a47a9ca?w=800&q=80",
-            colors: ["Pink", "Yellow", "Green", "Blue", "Black"],
-        },
-        {
-            id: 8,
-            name: "iPhone 15",
-            price: "$799",
-            image: "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?w=800&q=80",
-            colors: ["Pink", "Yellow", "Green", "Blue", "Black"],
-        },
-    ];
-
-    const accessories = [
-        {
-            id: 1,
-            name: "AirPods Pro",
-            price: "$249",
-            image: "https://images.unsplash.com/photo-1606841837239-c5a1a4a07af7?w=800&q=80",
-            category: "Audio",
-        },
-        {
-            id: 2,
-            name: "MagSafe Charger",
-            price: "$39",
-            image: "https://images.unsplash.com/photo-1625948515291-69613efd103f?w=800&q=80",
-            category: "Charging",
-        },
-        {
-            id: 3,
-            name: "Leather Case",
-            price: "$59",
-            image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=800&q=80",
-            category: "Cases",
-        },
-        {
-            id: 4,
-            name: "Apple Watch Band",
-            price: "$49",
-            image: "https://images.unsplash.com/photo-1617043786394-f977fa12eddf?w=800&q=80",
-            category: "Bands",
-        },
-        {
-            id: 5,
-            name: "Magic Keyboard",
-            price: "$99",
-            image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&q=80",
-            category: "Keyboards",
-        },
-        {
-            id: 6,
-            name: "Magic Mouse",
-            price: "$79",
-            image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80",
-            category: "Mice",
-        },
-    ];
-
-    const products = activeTab === "mobiles" ? mobiles : accessories;
-
-    // --- GLOBAL SWIPE HANDLERS ---
-    const handleTouchStart = (e) => {
-        setTouchEnd(null);
-        setTouchStart(e.targetTouches[0].clientX);
-    };
-
-    const handleTouchMove = (e) => {
-        setTouchEnd(e.targetTouches[0].clientX);
-    };
-
+    const handleTouchStart = (e) => setTouchStart(e.targetTouches[0].clientX);
+    const handleTouchMove = (e) => setTouchEnd(e.targetTouches[0].clientX);
     const handleTouchEnd = () => {
         if (!touchStart || !touchEnd) return;
+        const dist = touchStart - touchEnd;
 
-        const distance = touchStart - touchEnd;
-        const threshold = 60;
-
-        if (distance > threshold && activeTab === "mobiles") {
-            setActiveTab("accessories");
-        }
-
-        if (distance < -threshold && activeTab === "accessories") {
-            setActiveTab("mobiles");
-        }
+        if (dist > 60 && activeTab === "mobiles") setActiveTab("accessories");
+        if (dist < -60 && activeTab === "accessories") setActiveTab("mobiles");
     };
 
     return (
@@ -144,162 +153,135 @@ const List = () => {
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
         >
-            {/* Header */}
-            <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="sticky top-0 z-50 bg-black/80 backdrop-blur-xl "
-            >
-                {/* Tabs */}
+            {/* tabs */}
+            <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
+                className="sticky top-0 z-50 bg-black/80 backdrop-blur-xl">
                 <div className="max-w-7xl mx-auto px-4">
                     <div className="flex border-b border-zinc-800">
-                        <button
-                            onClick={() => setActiveTab("mobiles")}
-                            className="flex-1 py-3 relative"
-                        >
-                            <span
-                                className={`text-sm font-medium ${
-                                    activeTab === "mobiles"
-                                        ? "text-white"
-                                        : "text-zinc-500"
-                                }`}
-                            >
-                                Mobiles
-                            </span>
-                            {activeTab === "mobiles" && (
-                                <motion.div
-                                    layoutId="activeTab"
-                                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-white"
-                                    transition={{
-                                        type: "spring",
-                                        stiffness: 500,
-                                        damping: 30,
-                                    }}
-                                />
-                            )}
-                        </button>
-
-                        <button
-                            onClick={() => setActiveTab("accessories")}
-                            className="flex-1 py-3 relative"
-                        >
-                            <span
-                                className={`text-sm font-medium ${
-                                    activeTab === "accessories"
-                                        ? "text-white"
-                                        : "text-zinc-500"
-                                }`}
-                            >
-                                Accessories
-                            </span>
-                            {activeTab === "accessories" && (
-                                <motion.div
-                                    layoutId="activeTab"
-                                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-white"
-                                    transition={{
-                                        type: "spring",
-                                        stiffness: 500,
-                                        damping: 30,
-                                    }}
-                                />
-                            )}
-                        </button>
+                        {["mobiles", "accessories"].map((tab) => (
+                            <button key={tab} onClick={() => setActiveTab(tab)}
+                                className="flex-1 py-3 relative capitalize">
+                                <span className={`text-sm font-medium ${activeTab === tab ? "text-white" : "text-zinc-500"}`}>
+                                    {tab}
+                                </span>
+                                {activeTab === tab && (
+                                    <motion.div layoutId="activeTab"
+                                        className="absolute bottom-0 left-0 right-0 h-0.5 bg-white"
+                                        transition={{ type: "spring", stiffness: 500, damping: 30 }} />
+                                )}
+                            </button>
+                        ))}
                     </div>
                 </div>
             </motion.div>
 
-            {/* Products Grid */}
+            {/* products */}
             <div className="max-w-7xl mx-auto px-4 py-10">
                 <AnimatePresence mode="wait">
-                    <motion.div
-                        key={activeTab}
-                        initial={{
-                            opacity: 0,
-                            x: activeTab === "mobiles" ? -20 : 20,
-                        }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{
-                            opacity: 0,
-                            x: activeTab === "mobiles" ? 20 : -20,
-                        }}
-                        transition={{ duration: 0.3 }}
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-                    >
-                        {products.map((product) => (
-                            <motion.div
-                                key={product.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.3 }}
-                                className="bg-zinc-900 rounded-2xl overflow-hidden"
-                            >
-                                <div className="aspect-square bg-zinc-800 overflow-hidden">
-                                    <img
-                                        src={product.image}
-                                        alt={product.name}
-                                        className="w-full h-full object-cover"
-                                    />
-                                </div>
+                    {loading && products.length === 0 ? (
+                        <motion.div key="loader" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }} className="flex justify-center items-center h-64">
+                            <div className="w-8 h-8 border-4 border-zinc-800 border-t-white rounded-full animate-spin"></div>
+                        </motion.div>
+                    ) : (
+                        <motion.div key={activeTab} initial={{ opacity: 0, x: activeTab === "mobiles" ? -20 : 20 }}
+                            animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: activeTab === "mobiles" ? 20 : -20 }}
+                            transition={{ duration: 0.3 }}>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                {products.map((product) => {
+                                    const colors = extractColors(product);
 
-                                <div className="p-5">
-                                    <h3 className="text-lg font-semibold mb-1">
-                                        {product.name}
-                                    </h3>
+                                    return (
+                                        <motion.div key={product.id}
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.3 }}
+                                            className="bg-zinc-900 rounded-2xl overflow-hidden group hover:bg-zinc-800/80 transition-colors">
+                                            <div className="aspect-square bg-zinc-800 relative overflow-hidden">
+                                                <img src={getDisplayImage(product)} alt={product.name}
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                            </div>
 
-                                    <p className="text-zinc-400 text-sm ">
-                                        {activeTab === "mobiles"
-                                            ? `${product.colors.length} colors`
-                                            : product.category}
-                                    </p>
-                                    {activeTab === "mobiles" && (
-                                        <div className="flex gap-2 mt-2 mb-3">
-                                            {product.colors
-                                                .slice(0, 4)
-                                                .map((color, i) => (
-                                                    <div
-                                                        key={i}
-                                                        className="w-6 h-6 rounded-full border border-zinc-700"
-                                                        style={{
-                                                            backgroundColor:
-                                                                color.toLowerCase() ===
-                                                                "titanium"
-                                                                    ? "#8b8b8d"
-                                                                    : color.toLowerCase() ===
-                                                                      "white"
-                                                                    ? "#f5f5f7"
-                                                                    : color.toLowerCase() ===
-                                                                      "black"
-                                                                    ? "#1d1d1f"
-                                                                    : color.toLowerCase() ===
-                                                                      "blue"
-                                                                    ? "#0071e3"
-                                                                    : color.toLowerCase() ===
-                                                                      "pink"
-                                                                    ? "#ffc0cb"
-                                                                    : color.toLowerCase() ===
-                                                                      "yellow"
-                                                                    ? "#ffd700"
-                                                                    : color.toLowerCase() ===
-                                                                      "green"
-                                                                    ? "#90ee90"
-                                                                    : color,
-                                                        }}
-                                                    />
-                                                ))}
-                                        </div>
-                                    )}
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xl font-semibold">
-                                            {product.price}
-                                        </span>
-                                        <button className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium">
-                                            Buy
-                                        </button>
-                                    </div>
+                                            <div className="p-5">
+                                                <h3 className="text-lg font-semibold mb-1 truncate">{product.name}</h3>
+
+                                                <p className="text-zinc-400 text-sm mb-3">
+                                                    {activeTab === "mobiles" ? product.brand : product.category}
+                                                </p>
+
+                                                {/* color selector → updates variant */}
+                                                {activeTab === "mobiles" && colors.length > 0 && (
+                                                    <div className="flex gap-2 mb-4 h-6">
+                                                        {colors.slice(0, 5).map((color) => (
+                                                            <button
+                                                                key={color}
+                                                                onClick={() =>
+                                                                    setSelectedColor((prev) => ({
+                                                                        ...prev,
+                                                                        [product.id]: color,
+                                                                    }))
+                                                                }
+                                                                className={`w-5 h-5 rounded-full border ${
+                                                                    selectedColor[product.id] === color
+                                                                        ? "border-white scale-110"
+                                                                        : "border-zinc-700"
+                                                                } transition-transform`}
+                                                                style={{ backgroundColor: resolveColor(color) }}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                )}
+
+                                                {/* price */}
+                                                <div className="flex justify-between items-center mt-auto">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-xs text-zinc-500">Starts from</span>
+                                                        <span className="text-lg font-semibold">
+                                                            {getDisplayPrice(product)}
+                                                        </span>
+                                                    </div>
+
+                                                    <button
+                                                        onClick={() => navigate(`/products/${product.id}`)}
+                                                        className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-full text-sm"
+                                                    >
+                                                        Buy
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </motion.div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* load more */}
+                            {hasMore && products.length > 0 && (
+                                <div className="flex justify-center mt-10">
+                                    <button
+                                        onClick={() => fetchProducts(true)}
+                                        disabled={loadingMore}
+                                        className="bg-zinc-800 hover:bg-zinc-700 text-white px-8 py-3 rounded-full text-sm flex items-center gap-2 disabled:opacity-50"
+                                    >
+                                        {loadingMore ? (
+                                            <>
+                                                <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                                                Loading...
+                                            </>
+                                        ) : (
+                                            "Load More Products"
+                                        )}
+                                    </button>
                                 </div>
-                            </motion.div>
-                        ))}
-                    </motion.div>
+                            )}
+
+                            {/* no products */}
+                            {products.length === 0 && !loading && (
+                                <div className="text-center py-20 text-zinc-500">
+                                    No products found in this category.
+                                </div>
+                            )}
+                        </motion.div>
+                    )}
                 </AnimatePresence>
             </div>
         </div>

@@ -752,13 +752,6 @@ const ProductModal = ({
         update("variants", newVariants);
     };
 
-    /* When options change we regenerate combos (keeping any matching variant data) */
-    useEffect(() => {
-        // keep existing matching variants
-        regenerateVariantsFromOptions(formData.options, true);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [formData.options.length]); // regenerate when count changes; user explicitly remove/add triggers
-
     /* ---------- Variant manipulation ---------- */
     const addVariantManually = () => {
         const v = {
