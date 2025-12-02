@@ -104,14 +104,13 @@ const ProductDetails = () => {
   };
 
   const handleSubmit = () => {
-    // Validate form
     if (!formData.name || !formData.phone || !formData.address || !formData.city || !formData.pincode) {
       alert('Please fill in all fields');
       return;
     }
     
-    // Admin WhatsApp number (replace with actual number)
-    const adminNumber = '9207928793'; // Replace with admin's WhatsApp number
+    
+    const adminNumber = '9207928793'; 
     
     // Create order message
     const message = `*New Order Received!*%0A%0A*Product:* ${product.name}%0A*Color:* ${product.colors[selectedColor].name}%0A*Storage:* ${product.storage[selectedStorage]}%0A*Quantity:* ${quantity}%0A*Price:* ${product.price}%0A%0A*Customer Details:*%0AName: ${formData.name}%0APhone: ${formData.phone}%0AAddress: ${formData.address}%0ACity: ${formData.city}%0APincode: ${formData.pincode}`;

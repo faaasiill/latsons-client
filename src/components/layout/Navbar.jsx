@@ -33,10 +33,8 @@ export const Navbar = ({
     signup = false,
     logout = false,
 }) => {
-    // ------------------------------
-    // MENU ITEMS
-    // ------------------------------
 
+    // MENU ITEMS
     const socialItems = [
         { label: "Twitter", link: "https://twitter.com" },
         { label: "GitHub", link: "https://github.com" },
@@ -55,7 +53,7 @@ export const Navbar = ({
             arr.push({
                 label: "About",
                 ariaLabel: "Learn about us",
-                link: "/about",
+                link: "/aboutUs",
             });
         if (products)
             arr.push({
@@ -67,7 +65,7 @@ export const Navbar = ({
             arr.push({
                 label: "Contact",
                 ariaLabel: "Get in touch",
-                link: "/contact",
+                link: "/contactUs",
             });
         if (login)
             arr.push({ label: "Login", ariaLabel: "Log in", link: "/login" });
@@ -75,7 +73,7 @@ export const Navbar = ({
             arr.push({
                 label: "Signup",
                 ariaLabel: "Create new account",
-                link: "/signup",
+                link: "/signUp",
             });
         if (logout)
             arr.push({
@@ -86,10 +84,7 @@ export const Navbar = ({
         return arr;
     }, [home, about, contact, products, login, signup, logout]);
 
-    // ------------------------------
     // STATES + REFS
-    // ------------------------------
-
     const [closing, setClosing] = useState(false);
     const [open, setOpen] = useState(false);
     const openRef = useRef(false);
@@ -116,13 +111,11 @@ export const Navbar = ({
 
     const busyRef = useRef(false);
 
-    // ================================================
-    // ⭐ 100vh SMART NAVBAR HIDE/SHOW
-    // ================================================
 
+    // 100vh SMART NAVBAR HIDE/SHOW
     const [isVisible, setIsVisible] = useState(true);
     const lastScrollY = useRef(0);
-    const hideAfter = useRef(window.innerHeight); // 100vh
+    const hideAfter = useRef(window.innerHeight);
     const containerRef = useRef(null);
 
     const handleScroll = useCallback(() => {
@@ -157,10 +150,8 @@ export const Navbar = ({
         });
     }, [isVisible]);
 
-    // ================================================
-    // MENU OPEN/CLOSE LOGIC (UNCHANGED FROM YOUR VERSION)
-    // ================================================
 
+    // MENU OPEN/CLOSE LOGIC 
     useEffect(() => {
         if (open) {
             const scrollY = window.scrollY;
@@ -181,10 +172,7 @@ export const Navbar = ({
         }
     }, [open]);
 
-    // --------------------------------------
     // INITIAL GSAP SETUP (UNCHANGED)
-    // --------------------------------------
-
     useLayoutEffect(() => {
         const ctx = gsap.context(() => {
             const panel = panelRef.current;
@@ -219,10 +207,8 @@ export const Navbar = ({
         return () => ctx.revert();
     }, [menuButtonColor, position]);
 
-    // --------------------------------------
-    // OPEN MENU TIMELINE (UNCHANGED)
-    // --------------------------------------
 
+    // OPEN MENU TIMELINE 
     const buildOpenTimeline = useCallback(() => {
         const panel = panelRef.current;
         const layers = preLayerElsRef.current;
@@ -408,10 +394,7 @@ export const Navbar = ({
         });
     }, [position]);
 
-    // --------------------------------------
-    // ICON + TEXT ANIMATIONS (UNCHANGED)
-    // --------------------------------------
-
+    // ICON + TEXT ANIMATIONS 
     const animateIcon = useCallback((opening) => {
         const icon = iconRef.current;
         const h = plusHRef.current;
@@ -492,10 +475,7 @@ export const Navbar = ({
         });
     }, []);
 
-    // --------------------------------------
     // TOGGLE MENU
-    // --------------------------------------
-
     const toggleMenu = useCallback(() => {
         const target = !openRef.current;
         openRef.current = target;
@@ -523,10 +503,7 @@ export const Navbar = ({
         onMenuClose,
     ]);
 
-    // --------------------------------------
-    // RENDER (YOUR ORIGINAL JSX)
-    // --------------------------------------
-
+    // RENDER 
     return (
         <div
             ref={containerRef}

@@ -24,8 +24,8 @@ export default function ContactUsIphone() {
     const indicatorRef = useRef(null);
     const segRef = useRef(null);
 
-    const BTN_WIDTH = 110; // FIXED WIDTH
-    const INDICATOR_WIDTH = 100; // SAME AS BUTTON
+    const BTN_WIDTH = 110;
+    const INDICATOR_WIDTH = 100; 
     const BTN_HEIGHT = 43;
 
     // ===== AUTOSCALE =====
@@ -63,7 +63,7 @@ export default function ContactUsIphone() {
         );
     }, []);
 
-    // ===== INDICATOR ANIMATION (FIXED WIDTH, FIXED POSITIONS) =====
+    // ===== INDICATOR ANIMATION ====
     useEffect(() => {
         const index = tabs.findIndex((t) => t.id === active);
         const offsetX = index * BTN_WIDTH;

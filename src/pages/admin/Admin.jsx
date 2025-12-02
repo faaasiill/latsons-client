@@ -1,0 +1,191 @@
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { LayoutDashboard, Package, Users, LogOut, Menu, X } from "lucide-react";
+import Dashboard from "./Dashboard";
+import Products from "./Products";
+import UserManagement from "./UserManagement";
+
+// Admin Container - Main Layout
+const Admin = () => {
+    const [activeTab, setActiveTab] = useState("dashboard");
+    const [sidebarOpen, setSidebarOpen] = useState(true);
+
+    // Ensure sidebar starts closed on mobile and handles resize
+    useEffect(() => {
+        const checkMobile = () => {
+            if (window.innerWidth < 1024) {
+                setSidebarOpen(false);
+            }
+        };
+
+        // Initial check
+        checkMobile();
+
+        // Listen for resize
+        window.addEventListener("resize", checkMobile);
+        return () => window.removeEventListener("resize", checkMobile);
+    }, []);
+
+    const navigation = [
+        { id: "dashboard", label: "dashboard", icon: LayoutDashboard },
+        { id: "products", label: "products", icon: Package },
+        { id: "users", label: "users", icon: Users },
+    ];
+
+    const renderContent = () => {
+        switch (activeTab) {
+            case "dashboard":
+                return <Dashboard />;
+            case "products":
+                return <Products />;
+            case "users":
+                return <UserManagement />;
+            default:
+                return <Dashboard />;
+        }
+    };
+
+    // Staggered animation variants for sidebar
+    const sidebarVariants = {
+        hidden: {
+            x: -256,
+            opacity: 0,
+        },
+        visible: {
+            x: 0,
+            opacity: 1,
+            transition: {
+                duration: 0.7,
+                ease: [0.25, 0.1, 0.25, 1],
+                staggerChildren: 0.05,
+                delayChildren: 0.1,
+            },
+        },
+    };
+
+    const itemVariants = {
+        hidden: { opacity: 0, x: -20 },
+        visible: {
+            opacity: 1,
+            x: 0,
+            transition: { duration: 0.1, ease: "easeOut" },
+        },
+    };
+
+    return (
+        <div className="min-h-screen bg-black text-white flex overflow-hidden">
+            {/* Sidebar */}
+            <AnimatePresence mode="wait">
+                {sidebarOpen && (
+                    <motion.aside
+                        variants={sidebarVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="hidden"
+                        className="fixed lg:relative z-40 h-screen w-64 border-r border-white/10 bg-black/50 backdrop-blur-xl"
+                    >
+                        <div className="flex flex-col h-full">
+                            {/* Logo & Close Button */}
+                            <motion.div
+                                variants={itemVariants}
+                                className="p-6 border-b border-white/10 flex justify-between items-center"
+                            >
+                                <motion.h1 className="text-xl tracking-tight font-light">
+                                    latsons admin
+                                </motion.h1>
+                                <button
+                                    onClick={() => setSidebarOpen(false)}
+                                    className="lg:hidden p-1 hover:bg-white/10 rounded transition-colors"
+                                >
+                                    <X size={20} />
+                                </button>
+                            </motion.div>
+
+                            {/* Navigation */}
+                            <nav className="flex-1 p-4 space-y-1">
+                                {navigation.map((item, index) => (
+                                    <motion.button
+                                        key={item.id}
+                                        variants={itemVariants}
+                                        onClick={() => setActiveTab(item.id)}
+                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm tracking-tight transition-all duration-300 ${
+                                            activeTab === item.id
+                                                ? "bg-white/10 text-white"
+                                                : "text-white/60 hover:text-white hover:bg-white/5"
+                                        }`}
+                                    >
+                                        <item.icon size={18} />
+                                        <span>{item.label}</span>
+                                    </motion.button>
+                                ))}
+                            </nav>
+
+                            {/* Logout */}
+                            <motion.div
+                                variants={itemVariants}
+                                className="p-4 border-t border-white/10"
+                            >
+                                <button className="w-full flex items-center gap-3 px-4 py-3 text-sm tracking-tight text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all duration-300">
+                                    <LogOut size={18} />
+                                    <span>logout</span>
+                                </button>
+                            </motion.div>
+                        </div>
+                    </motion.aside>
+                )}
+            </AnimatePresence>
+
+            {/* Overlay for mobile */}
+            <AnimatePresence>
+                {sidebarOpen && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        onClick={() => setSidebarOpen(false)}
+                        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 lg:hidden"
+                    />
+                )}
+            </AnimatePresence>
+
+            {/* Main Content */}
+            <div className="flex-1 flex flex-col min-h-screen overflow-hidden lg:ml-0">
+                {/* Header */}
+                <header className="border-b border-white/10 bg-black/30 backdrop-blur-xl sticky top-0 z-30">
+                    <div className="flex items-center px-6 py-4">
+                        <button
+                            onClick={() => setSidebarOpen(!sidebarOpen)}
+                            className="lg:hidden p-2 hover:bg-white/5 rounded-lg transition-colors"
+                        >
+                            {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+                        </button>
+                        <div className="ml-auto flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs tracking-tight">
+                                a
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                {/* Content Area */}
+                <main className="flex-1 overflow-auto">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={activeTab}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -20 }}
+                            transition={{ duration: 0.3 }}
+                            className="p-6"
+                        >
+                            {renderContent()}
+                        </motion.div>
+                    </AnimatePresence>
+                </main>
+            </div>
+        </div>
+    );
+};
+
+export default Admin;

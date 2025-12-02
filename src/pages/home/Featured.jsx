@@ -117,14 +117,12 @@ export default function Featured() {
         lastVelTime: 0,
     });
 
-    // Helper: wrap into (-setWidth*2, 0]
     const wrap = (pos, setWidth) => {
         while (pos <= -setWidth * 2) pos += setWidth;
         while (pos > 0) pos -= setWidth;
         return pos;
     };
 
-    /* ---------- Setup quickSetter + auto-ticker ---------- */
     useEffect(() => {
         if (!trackRef.current) return;
         quickSetRef.current = gsap.quickSetter(trackRef.current, "x", "px");
@@ -150,19 +148,17 @@ export default function Featured() {
         };
     }, [currentData.length]);
 
-    /* ---------- Pointer drag (use pointer capture on the viewport to avoid global listeners) ---------- */
     useEffect(() => {
         const viewport = viewportRef.current;
         if (!viewport) return;
 
         const onDown = (e) => {
-            // only left mouse button or touch
             if (e.pointerType === "mouse" && e.button !== 0) return;
 
             try {
                 viewport.setPointerCapture(e.pointerId);
             } catch (err) {
-                /* ignore if not supported */
+                /* ignore  */
             }
 
             const s = sRef.current;
@@ -172,10 +168,8 @@ export default function Featured() {
             s.lastVelPos = s.position;
             s.lastVelTime = performance.now();
 
-            // stop any running tweens
             gsap.killTweensOf(trackRef.current);
 
-            // set small active style
             viewport.style.cursor = "grabbing";
         };
 
@@ -205,12 +199,10 @@ export default function Featured() {
                 viewport.releasePointerCapture(e.pointerId);
             } catch (_) {}
 
-            // compute velocity (px/ms)
             const now = performance.now();
             const dt = Math.max(1, now - s.lastVelTime);
             const velocity = (s.position - s.lastVelPos) / dt;
 
-            // momentum target + tween
             const momentumTarget = s.position + velocity * MOMENTUM_MULT;
             const setWidth = currentData.length * CARD_WIDTH;
             const obj = { x: s.position };
@@ -232,7 +224,6 @@ export default function Featured() {
             viewport.style.cursor = "grab";
         };
 
-        // attach listeners to the viewport (pointer events will deliver while captured)
         viewport.addEventListener("pointerdown", onDown, { passive: true });
         viewport.addEventListener("pointermove", onMove, { passive: true });
         viewport.addEventListener("pointerup", onUpOrCancel, { passive: true });
@@ -240,7 +231,6 @@ export default function Featured() {
             passive: true,
         });
 
-        // initial cursor
         viewport.style.cursor = "grab";
 
         return () => {
@@ -251,10 +241,6 @@ export default function Featured() {
         };
     }, [currentData.length]);
 
-    /* ---------- Tab swipe (kept) ---------- */
-    useEffect(() => {}, []);
-
-    /* ---------- Animate to active tab item on change ---------- */
     useEffect(() => {
         const setWidth = currentData.length * CARD_WIDTH;
         const target = -setWidth - activeTab * CARD_WIDTH;

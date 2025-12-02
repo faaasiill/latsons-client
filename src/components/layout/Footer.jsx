@@ -17,22 +17,17 @@ const Footer = () => {
             const comet = document.createElement("div");
             comet.classList.add("comet");
 
-            // random X position across footer width
             comet.style.left = Math.random() * 100 + "%";
 
-            // random animation duration (speed)
             comet.style.animationDuration = 3 + Math.random() * 2 + "s";
 
-            // random size
             comet.style.height = 60 + Math.random() * 60 + "px";
 
             container.appendChild(comet);
 
-            // remove comet after animation ends
             setTimeout(() => comet.remove(), 5000);
         }
 
-        // create comets every 600ms
         const interval = setInterval(createComet, 400);
 
         return () => clearInterval(interval);

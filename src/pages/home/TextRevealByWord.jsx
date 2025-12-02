@@ -7,8 +7,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function TextRevealByWord({
     text = "",
-    perWordVh = 12, // faster scroll
-    stagger = 0.08, // fast reveal timing
+    perWordVh = 12, 
+    stagger = 0.08,
     debug = false,
 }) {
     const wrapperRef = useRef(null);
@@ -21,7 +21,6 @@ export default function TextRevealByWord({
         const sticky = stickyRef.current;
         if (!wrapper || !sticky) return;
 
-        // total scrollable height = words * vh-per-word
         wrapper.style.height = `${words.length * perWordVh}vh`;
 
         gsap.set(".tr-word", { opacity: 0.1, color: "white" });
@@ -89,7 +88,7 @@ export default function TextRevealByWord({
                     ref={stickyRef}
                     className="h-screen sticky top-0 flex items-center justify-between px-6"
                 >
-                    {/* TEXT BLOCK (safe width + overflow protection) */}
+                    {/* TEXT BLOCK */}
                     <div className="max-w-[32ch] sm:max-w-[90ch] overflow-hidden">
                         <p
                             className="flex flex-wrap text-amber-50 pl-10 pb-20 leading-tight
@@ -106,7 +105,7 @@ export default function TextRevealByWord({
                         </p>
                     </div>
 
-                    {/* IMAGE – Hidden on mobile */}
+                    {/* IMAGE */}
                     <img
                         className="hidden text-amber-50 md:block h-80 object-contain ml-6"
                         src={logo}

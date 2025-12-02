@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-
+import { Link } from "react-router-dom";
 import SplitText from "../../components/text/SplitText";
 import StarButton from "../../components/button/StarBackground";
 
@@ -10,13 +10,12 @@ import logo from "../../assets/latsons_logo.svg";
 const Hero = () => {
     return (
         <div className="relative w-full h-screen overflow-hidden bg-black">
-
-            {/* MOVING GRID (lowest visible layer) */}
+            {/* MOVING GRID */}
             <div className="absolute inset-0 z-10 overflow-hidden">
                 <div className="moving-grid"></div>
             </div>
 
-            {/* LOGO BEHIND TEXT (z-20) */}
+            {/* LOGO BEHIND TEXT */}
             <img
                 src={logo}
                 alt="logo"
@@ -30,11 +29,11 @@ const Hero = () => {
                     z-20
                 "
                 style={{
-                    filter: "drop-shadow(0 0 25px rgba(255,255,255,0.5))"
+                    filter: "drop-shadow(0 0 25px rgba(255,255,255,0.5))",
                 }}
             />
 
-            {/* HERO CONTENT (z-40) - ALWAYS ABOVE LOGO */}
+            {/* HERO CONTENT */}
             <div className="absolute inset-0 flex justify-center md:justify-start z-40 px-4 md:px-20 items-start pt-28 pb-[45vh] md:items-center md:pt-0 md:pb-0">
                 <div className="flex flex-col gap-8 md:max-w-[50vw] items-center md:items-start">
                     <SplitText
@@ -42,15 +41,16 @@ const Hero = () => {
                         data-speed="1.2"
                         className="text-gray-300 tracking-tighter text-3xl md:text-7xl font-extralight text-center md:text-left"
                     />
-
-                    <StarButton
-                        text="Shop Now"
-                        className="w-[100px] h-10 mx-auto md:mx-0"
-                    />
+                    <Link to={"/products"}>
+                        <StarButton
+                            text="Shop Now"
+                            className="w-[100px] h-10 mx-auto md:mx-0"
+                        />
+                    </Link>
                 </div>
             </div>
 
-            {/* FOREGROUND IMAGE (above logo, below text) */}
+            {/* FOREGROUND IMAGE */}
             <img
                 src={imgOne}
                 alt="Hero section"
@@ -62,7 +62,7 @@ const Hero = () => {
                 "
             />
 
-            {/* BOTTOM SHADOW (highest layer) */}
+            {/* BOTTOM SHADOW */}
             <div className="absolute bottom-0 left-0 w-full h-[250px] bg-gradient-to-t from-black/100 to-transparent z-50"></div>
         </div>
     );

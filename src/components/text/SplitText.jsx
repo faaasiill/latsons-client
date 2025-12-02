@@ -37,7 +37,6 @@ const SplitText = ({
             if (!ref.current || !text || !fontsLoaded) return;
             const el = ref.current;
 
-            // revert previous SplitText (important for React rerenders)
             if (el._rbsplitInstance) {
                 try {
                     el._rbsplitInstance.revert();

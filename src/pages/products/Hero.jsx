@@ -77,7 +77,6 @@ const Hero = () => {
     setRotatingCards(demoImages.map((_, i) => i * (360 / demoImages.length)));
   }, []);
 
-  // Continuous rotation animation
   useEffect(() => {
     const interval = setInterval(() => {
       setRotatingCards((prev) => {
@@ -99,7 +98,6 @@ const Hero = () => {
 
   return (
     <div className="relative w-full min-h-screen mt-20 bg-black overflow-hidden">
-      {/* Animated background gradient */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div 
           className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl opacity-20"
@@ -118,7 +116,6 @@ const Hero = () => {
       </div>
 
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
-        {/* Carousel Container */}
         <div
           className="relative w-full z-10 mt-10 max-w-6xl h-96 sm:h-[500px] mb-12 sm:mb-16"
           onMouseMove={handleMouseMove}
@@ -126,7 +123,6 @@ const Hero = () => {
           onMouseLeave={() => setIsHovering(false)}
           style={{ perspective: '1000px' }}
         >
-          {/* Rotating Image Cards */}
           <div className="absolute inset-0 flex items-center justify-center">
             {demoImages.map((image, index) => {
               const angle = (rotatingCards[index] || 0) * (Math.PI / 180);
@@ -171,7 +167,6 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Content Section */}
         <div className="relative z-20 text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <h1 className="text-4xl tracking-tighter sm:text-5xl lg:text-6xl font-medium text-white mb-4 sm:mb-6 leading-tight">
             Reliable Devices and Accessories for Modern Users
