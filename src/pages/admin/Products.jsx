@@ -666,90 +666,51 @@ const ProductModal = ({
         regenerateVariantsFromOptions(newOpts);
     };
 
-    const regenerateVariantsFromOptions = (
-        optionsArg = formData.options,
-        keepExisting = true
-    ) => {
-        // Build arrays of option maps: [{color:'black'}, {color:'white'}] etc
-        const optionMaps = buildOptionMaps(optionsArg || []);
-        if (!optionMaps.length) {
-            // no options => keep current single variant or create empty variant
-            if (keepExisting && formData.variants.length) return;
-            update("variants", [
-                {
-                    variantId: `variant-${Date.now()}`,
-                    attributes: {},
+    const regenerateVariantsFromOptions = (optionsArg = formData.options) => {
+        const options = optionsArg || [];
+        if (!options.length) return;
+
+        const existing = formData.variants || [];
+
+        const existingKeys = new Set(
+            existing.map((v) => {
+                const a = v.attributes || {};
+                const k = Object.keys(a)[0];
+                return `${k}:${a[k]}`;
+            })
+        );
+
+        const variantsToAdd = [];
+
+        for (const opt of options) {
+            const optName = opt.name;
+            const values = opt.values || [];
+
+            for (const value of values) {
+                const key = `${optName}:${value}`;
+
+                if (existingKeys.has(key)) continue;
+
+                variantsToAdd.push({
+                    variantId: `variant-${Date.now() + Math.random() * 1000}`,
+                    attributes: {
+                        [optName]: value,
+                    },
                     price: "",
-                    compareAt: null,
+                    compareAt: "",
                     images: [],
                     stock: "",
-                    sku: "",
-                    active: true,
-                },
-            ]);
-            return;
-        }
-
-        // Prepare target combinations using cartesian product (each item is an attributes object)
-        const combos = cartesianProduct(
-            optionMaps.map((arr) => arr.map((x) => x))
-        );
-
-        // combos currently are objects merged; but above cartesianProduct merges into single object — ok
-        // Convert each combo to canonical attributes object
-        const uniqueCombos = combos.map((o) => {
-            // ensure consistent key order
-            const attrs = {};
-            Object.keys(o)
-                .sort()
-                .forEach((k) => (attrs[k] = o[k]));
-            return attrs;
-        });
-
-        // Keep existing data if attributes match
-        const existing = formData.variants || [];
-        const existingByKey = {};
-        existing.forEach(
-            (v) => (existingByKey[attrsToKey(v.attributes || {})] = v)
-        );
-
-        const newVariants = uniqueCombos.map((attrs) => {
-            const key = attrsToKey(attrs);
-            if (keepExisting && existingByKey[key]) {
-                // reuse existing variant but ensure variantId exists
-                const ex = { ...existingByKey[key] };
-                if (!ex.variantId)
-                    ex.variantId = `variant-${
-                        Date.now() + Math.floor(Math.random() * 1000)
-                    }`;
-                if (!ex.sku)
-                    ex.sku = generateSKU({
+                    sku: generateSKU({
                         brand: formData.brand,
                         name: formData.name,
-                        attributes: attrs,
-                    });
-                return { ...ex, attributes: attrs };
+                        attributes: { [optName]: value },
+                    }),
+                    active: true,
+                });
             }
-            // new variant skeleton
-            return {
-                variantId: `variant-${
-                    Date.now() + Math.floor(Math.random() * 1000)
-                }`,
-                attributes: attrs,
-                price: "",
-                compareAt: "",
-                images: [],
-                stock: "",
-                sku: generateSKU({
-                    brand: formData.brand,
-                    name: formData.name,
-                    attributes: attrs,
-                }),
-                active: true,
-            };
-        });
+        }
 
-        update("variants", newVariants);
+        update("variants", [...existing, ...variantsToAdd]);
     };
 
     /* ---------- Variant manipulation ---------- */

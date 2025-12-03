@@ -1,127 +1,73 @@
-const CLOUDINARY_CLOUD_NAME = 'dnpx4tpeo';
-const CLOUDINARY_UPLOAD_PRESET = "latsons_products"; // Ensure this is an UNSIGNED preset in your dashboard
+const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+const DEFAULT_FOLDER = import.meta.env.VITE_CLOUDINARY_DEFAULT_FOLDER;
 
-/**
- * Upload image to Cloudinary
- * @param {File} file - Image file to upload
- * @param {string} folder - Optional folder name in Cloudinary
- * @returns {Promise<string>} - Cloudinary URL
- */
-export const uploadToCloudinary = async (file, folder = 'latsons') => {
+export const uploadToCloudinary = async (file, folder = DEFAULT_FOLDER) => {
   try {
     const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-    formData.append('folder', folder);
-    // Removed: formData.append('cloud_name', CLOUDINARY_CLOUD_NAME); // Unnecessary, already in URL
+    formData.append("file", file);
+    formData.append("upload_preset", UPLOAD_PRESET);
+    formData.append("folder", folder);
 
-    const response = await fetch(
-      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-      {
-        method: 'POST',
-        body: formData,
-      }
+    const res = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+      { method: "POST", body: formData }
     );
 
-    if (!response.ok) {
-      // Log full details for debugging
-      const errorText = await response.text();
-      console.error('Cloudinary Error Details:', {
-        status: response.status,
-        statusText: response.statusText,
-        body: errorText
-      });
-      throw new Error(`Upload failed: ${response.status} - ${errorText}`);
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`Cloudinary error: ${errorText}`);
     }
 
-    const data = await response.json();
+    const data = await res.json();
     return data.secure_url;
-  } catch (error) {
-    console.error('cloudinary upload error:', error);
-    throw error;
+  } catch (err) {
+    console.error("Cloudinary upload error:", err);
+    throw err;
   }
 };
 
-/**
- * Upload multiple images to Cloudinary
- * @param {FileList|Array} files - Array of image files
- * @param {string} folder - Optional folder name
- * @param {Function} onProgress - Progress callback (current, total)
- * @returns {Promise<Array<string>>} - Array of Cloudinary URLs
- */
-export const uploadMultipleToCloudinary = async (files, folder = 'latsons', onProgress) => {
+export const uploadMultipleToCloudinary = async (
+  files,
+  folder = DEFAULT_FOLDER,
+  onProgress
+) => {
   try {
-    const fileArray = Array.from(files);
+    const arr = Array.from(files);
     const urls = [];
 
-    for (let i = 0; i < fileArray.length; i++) {
-      const url = await uploadToCloudinary(fileArray[i], folder);
+    for (let i = 0; i < arr.length; i++) {
+      const url = await uploadToCloudinary(arr[i], folder);
       urls.push(url);
-      
-      if (onProgress) {
-        onProgress(i + 1, fileArray.length);
-      }
+      if (onProgress) onProgress(i + 1, arr.length);
     }
 
     return urls;
-  } catch (error) {
-    console.error('multiple upload error:', error);
-    throw error;
+  } catch (err) {
+    console.error("Multiple upload error:", err);
+    throw err;
   }
 };
 
-/**
- * Delete image from Cloudinary (requires server-side implementation)
- * Note: Direct deletion from client is not secure. Implement server endpoint.
- * @param {string} publicId - Cloudinary public ID
- * @returns {Promise<void>}
- */
-export const deleteFromCloudinary = async (publicId) => {
-  // This should be implemented on your backend
-  console.warn('delete operation should be implemented on backend');
-  throw new Error('not implemented - use backend endpoint');
-};
-
-/**
- * Extract public ID from Cloudinary URL
- * @param {string} url - Cloudinary URL
- * @returns {string} - Public ID
- */
 export const getPublicIdFromUrl = (url) => {
   try {
-    const parts = url.split('/');
-    const lastPart = parts[parts.length - 1];
-    const publicId = lastPart.split('.')[0];
-    return publicId;
-  } catch (error) {
-    console.error('failed to extract public id:', error);
-    return '';
+    const part = url.split("/").pop();
+    return part.split(".")[0];
+  } catch {
+    return "";
   }
 };
 
-/**
- * Validate image file
- * @param {File} file - File to validate
- * @param {number} maxSize - Max size in MB (default: 5MB)
- * @returns {Object} - { valid: boolean, error: string }
- */
-export const validateImageFile = (file, maxSize = 5) => {
-  const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-  
-  if (!validTypes.includes(file.type)) {
-    return {
-      valid: false,
-      error: 'invalid file type. only jpeg, png, webp, gif allowed',
-    };
+export const validateImageFile = (file, maxSizeMB = 5) => {
+  const types = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
+  if (!types.includes(file.type)) {
+    return { valid: false, error: "Invalid file type" };
   }
 
-  const maxBytes = maxSize * 1024 * 1024;
-  if (file.size > maxBytes) {
-    return {
-      valid: false,
-      error: `file too large. max size: ${maxSize}mb`,
-    };
+  const maxSize = maxSizeMB * 1024 * 1024;
+  if (file.size > maxSize) {
+    return { valid: false, error: `Max size ${maxSizeMB}MB exceeded` };
   }
 
-  return { valid: true, error: '' };
+  return { valid: true, error: "" };
 };

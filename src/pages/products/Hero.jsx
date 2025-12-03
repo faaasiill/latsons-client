@@ -167,7 +167,7 @@ const Hero = () => {
           </div>
         </div>
 
-        <div className="relative z-20 text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+        <div className="relative text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <h1 className="text-4xl tracking-tighter sm:text-5xl lg:text-6xl font-medium text-white mb-4 sm:mb-6 leading-tight">
             Reliable Devices and Accessories for Modern Users
           </h1>

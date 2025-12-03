@@ -3,6 +3,18 @@ import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+// Lucide Icons (Apple-like thin icons)
+import {
+    Mail,
+    Phone,
+    MapPin,
+    Instagram,
+    Facebook,
+    Building2,
+    Clock,
+    MessageCircle,
+} from "lucide-react";
+
 try {
     gsap.registerPlugin(ScrollTrigger);
 } catch (e) {}
@@ -22,30 +34,21 @@ export default function ContactUsIphone() {
     const wrapperRef = useRef(null);
     const screenRef = useRef(null);
     const indicatorRef = useRef(null);
-    const segRef = useRef(null);
 
     const BTN_WIDTH = 110;
-    const INDICATOR_WIDTH = 100; 
+    const INDICATOR_WIDTH = 100;
     const BTN_HEIGHT = 43;
 
-    // ===== AUTOSCALE =====
+    // ================= AUTOSCALE ==================
     useEffect(() => {
         function scaleDevice() {
             const vw = window.innerWidth * 0.9;
             const vh = window.innerHeight * 0.9;
 
-            if (window.innerWidth < 500) {
-                wrapperRef.current.style.transform = `scale(${Math.min(
-                    vw / DEVICE_WIDTH,
-                    vh / DEVICE_HEIGHT,
-                    0.75
-                )})`;
-                return;
-            }
-
             wrapperRef.current.style.transform = `scale(${Math.min(
                 vw / DEVICE_WIDTH,
-                vh / DEVICE_HEIGHT
+                vh / DEVICE_HEIGHT,
+                window.innerWidth < 500 ? 0.75 : 1
             )})`;
         }
 
@@ -54,7 +57,7 @@ export default function ContactUsIphone() {
         return () => window.removeEventListener("resize", scaleDevice);
     }, []);
 
-    // ==== FADE IN ====
+    // ================= FADE IN ==================
     useLayoutEffect(() => {
         gsap.fromTo(
             wrapperRef.current,
@@ -63,7 +66,7 @@ export default function ContactUsIphone() {
         );
     }, []);
 
-    // ===== INDICATOR ANIMATION ====
+    // ================= INDICATOR SLIDE ==================
     useEffect(() => {
         const index = tabs.findIndex((t) => t.id === active);
         const offsetX = index * BTN_WIDTH;
@@ -87,51 +90,164 @@ export default function ContactUsIphone() {
             ease: "power2.out",
             onComplete: () => {
                 setActive(id);
+
                 gsap.fromTo(
                     content,
                     { opacity: 0, y: -10 },
-                    {
-                        opacity: 1,
-                        y: 0,
-                        duration: 0.3,
-                        ease: "power2.out",
-                    }
+                    { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }
                 );
             },
         });
     };
 
-    // ===== CONTENT DATA =====
+    // -----------------------------------------------------------------------------
+    // APPLE-LIKE SECTION GROUP COMPONENTS (Lucide icons)
+    // -----------------------------------------------------------------------------
+    const Section = ({ title, children }) => (
+        <div className="space-y-1">
+            {title && (
+                <div className="text-[11px] uppercase tracking-[0.12em] text-gray-400 pl-1 mb-1">
+                    {title}
+                </div>
+            )}
+
+            <div
+                className="
+                    bg-white/7 backdrop-blur-2xl
+                    border border-white/10 
+                    rounded-2xl overflow-hidden
+                    divide-y divide-white/10
+                    shadow-[0_4px_25px_rgba(0,0,0,0.18)]
+                "
+            >
+                {children}
+            </div>
+        </div>
+    );
+
+    const Row = ({ icon: IconComp, label, value, href }) => {
+        const Wrapper = href ? "a" : "div";
+
+        return (
+            <Wrapper
+                href={href}
+                target="_blank"
+                className="flex items-center gap-3 px-4 py-3 active:bg-white/5 transition-colors"
+            >
+                <IconComp size={18} className="text-gray-300" strokeWidth={1.5} />
+
+                <div className="flex flex-col">
+                    <div className="text-[15px] text-gray-100">{label}</div>
+                    {value && <div className="text-sm text-gray-400">{value}</div>}
+                </div>
+            </Wrapper>
+        );
+    };
+
+    // -----------------------------------------------------------------------------
+    // TAB CONTENT (APPLE STYLE + LUCIDE ICONS)
+    // -----------------------------------------------------------------------------
     const renderContent = () => {
         switch (active) {
+            // ================= EMAIL =================
             case "email":
                 return (
-                    <div className="space-y-1 text-sm text-gray-100">
-                        <div>support@latsons.com</div>
-                        <div>sales@latsons.com</div>
+                    <div className="space-y-5">
+                        <Section title="Primary Email">
+                            <Row
+                                icon={Mail}
+                                label="latsonsoriginal@gmail.com"
+                            />
+                        </Section>
+
+                        <Section title="Support & Sales">
+                            <Row
+                                icon={Mail}
+                                label="Support"
+                                value="support@latsons.com"
+                            />
+                            <Row
+                                icon={Mail}
+                                label="Sales"
+                                value="sales@latsons.com"
+                            />
+                        </Section>
+
+                        <Section title="Social Media">
+                            <Row
+                                icon={Instagram}
+                                label="Instagram"
+                                value="latsons_originals"
+                                href="https://www.instagram.com/latsons_originals"
+                            />
+                            <Row
+                                icon={Facebook}
+                                label="Facebook"
+                                value="Lat Sons"
+                                href="https://www.facebook.com/share/17cRnSNJfz/?mibextid=wwXIfr"
+                            />
+                        </Section>
                     </div>
                 );
+
+            // ================= PHONE =================
             case "phone":
                 return (
-                    <div className="space-y-1 text-sm text-gray-100">
-                        <div>+91 98765 43210</div>
-                        <div className="text-xs text-gray-300">
-                            Mon–Sat, 10AM–7PM
-                        </div>
+                    <div className="space-y-5">
+                        <Section title="Office Number">
+                            <Row icon={Phone} label="+91 8592 958005" />
+                        </Section>
+
+                        <Section title="Phone Numbers">
+                            <Row icon={Phone} label="+91 75920 13024" />
+                            <Row icon={Phone} label="+91 75580 05779" />
+                        </Section>
+
+                        <Section title="WhatsApp">
+                            <Row
+                                icon={MessageCircle}
+                                label="Message on WhatsApp"
+                                href="https://wa.me/+917558005779"
+                            />
+                        </Section>
+
+                        <Section title="Availability">
+                            <Row icon={Clock} label="Mon–Sat" value="10 AM – 7 PM" />
+                        </Section>
                     </div>
                 );
+
+            // ================= OFFICE =================
             case "office":
                 return (
-                    <div className="space-y-1 text-sm text-gray-100">
-                        <div>Latsons Originals</div>
-                        <div className="text-xs text-gray-300">
-                            Pathanapuram Areekode road, Kochi, Kerala
-                        </div>
+                    <div className="space-y-5">
+                        <Section title="Office">
+                            <Row icon={Building2} label="Latsons Originals" />
+                        </Section>
+
+                        <Section title="Address">
+                            <Row
+                                icon={MapPin}
+                                label="Pathanapuram, Areekode"
+                                value="Malappuram, Kerala"
+                            />
+                        </Section>
+
+                        <Section title="Location Map">
+                            <Row
+                                icon={MapPin}
+                                label="Open in Google Maps"
+                                href="https://maps.app.goo.gl/rSJggMyFg8t1WCwG8"
+                            />
+                        </Section>
                     </div>
                 );
         }
     };
 
+    // -----------------------------------------------------------------------------
+    // MAIN RENDER
+    // -----------------------------------------------------------------------------
     return (
         <section className="w-full h-[120vh] flex items-center justify-center bg-black overflow-hidden">
             <div
@@ -163,16 +279,14 @@ export default function ContactUsIphone() {
                             Contact Us
                         </h2>
 
-                        {/* ===== FIXED SEGMENT CONTROL ===== */}
+                        {/* SEGMENT CONTROL */}
                         <div
-                            ref={segRef}
                             className="
                                 relative flex items-center
                                 bg-white/5 backdrop-blur-xl
                                 rounded-full p-1 mb-5
                                 border border-white/10
                                 overflow-hidden
-                                shadow-[inset_0_0_20px_rgba(255,255,255,0.12)]
                             "
                             style={{
                                 height: "52px",
@@ -180,13 +294,12 @@ export default function ContactUsIphone() {
                                 margin: "0 auto",
                             }}
                         >
-                            {/* INDICATOR */}
                             <div
                                 ref={indicatorRef}
                                 className="
                                     absolute rounded-full
-                                    bg-white/20 backdrop-blur-2xl
-                                    border border-white/15
+                                    bg-white/15 backdrop-blur-2xl
+                                    border border-white/10
                                 "
                                 style={{
                                     height: BTN_HEIGHT,
@@ -195,7 +308,6 @@ export default function ContactUsIphone() {
                                 }}
                             />
 
-                            {/* BUTTONS */}
                             {tabs.map((t) => (
                                 <button
                                     key={t.id}
@@ -220,11 +332,10 @@ export default function ContactUsIphone() {
                         </div>
 
                         {/* CONTENT */}
-                        <div className="contact-content  flex-1 overflow-y-auto bg-black/30 p-4 mt-10 rounded-2xl border border-white/10">
+                        <div className="contact-content flex-1 overflow-y-auto bg-black/25 p-4 mt-10 rounded-2xl border border-white/10">
                             {renderContent()}
                         </div>
 
-                        {/* HOME INDICATOR */}
                         <div className="flex justify-center mt-6">
                             <div className="w-24 h-2 rounded-full bg-white/20"></div>
                         </div>

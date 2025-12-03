@@ -1,16 +1,27 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LayoutDashboard, Package, Users, LogOut, Menu, X } from "lucide-react";
+import {
+    LayoutDashboard,
+    Package,
+    Users,
+    LogOut,
+    Menu,
+    X,
+    ShoppingCart,
+    SettingsIcon,
+} from "lucide-react";
+
 import Dashboard from "./Dashboard";
 import Products from "./Products";
 import UserManagement from "./UserManagement";
+import Settings from "./Settings";
+import Orders from "./Orders";
 
-// Admin Container - Main Layout
 const Admin = () => {
     const [activeTab, setActiveTab] = useState("dashboard");
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
-    // Ensure sidebar starts closed on mobile and handles resize
+    // Auto close sidebar on mobile
     useEffect(() => {
         const checkMobile = () => {
             if (window.innerWidth < 1024) {
@@ -18,10 +29,7 @@ const Admin = () => {
             }
         };
 
-        // Initial check
         checkMobile();
-
-        // Listen for resize
         window.addEventListener("resize", checkMobile);
         return () => window.removeEventListener("resize", checkMobile);
     }, []);
@@ -29,7 +37,9 @@ const Admin = () => {
     const navigation = [
         { id: "dashboard", label: "dashboard", icon: LayoutDashboard },
         { id: "products", label: "products", icon: Package },
+        { id: "orders", label: "orders", icon: ShoppingCart },
         { id: "users", label: "users", icon: Users },
+        { id: "settings", label: "settings", icon: SettingsIcon },
     ];
 
     const renderContent = () => {
@@ -38,19 +48,19 @@ const Admin = () => {
                 return <Dashboard />;
             case "products":
                 return <Products />;
+            case "orders":
+                return <Orders />;
             case "users":
                 return <UserManagement />;
+            case "settings":
+                return <Settings />;
             default:
                 return <Dashboard />;
         }
     };
 
-    // Staggered animation variants for sidebar
     const sidebarVariants = {
-        hidden: {
-            x: -256,
-            opacity: 0,
-        },
+        hidden: { x: -256, opacity: 0 },
         visible: {
             x: 0,
             opacity: 1,
@@ -73,7 +83,7 @@ const Admin = () => {
     };
 
     return (
-        <div className="min-h-screen bg-black text-white flex overflow-hidden">
+        <div className="h-screen bg-black text-white flex">
             {/* Sidebar */}
             <AnimatePresence mode="wait">
                 {sidebarOpen && (
@@ -85,14 +95,14 @@ const Admin = () => {
                         className="fixed lg:relative z-40 h-screen w-64 border-r border-white/10 bg-black/50 backdrop-blur-xl"
                     >
                         <div className="flex flex-col h-full">
-                            {/* Logo & Close Button */}
+                            {/* Logo */}
                             <motion.div
                                 variants={itemVariants}
                                 className="p-6 border-b border-white/10 flex justify-between items-center"
                             >
-                                <motion.h1 className="text-xl tracking-tight font-light">
+                                <h1 className="text-xl tracking-tight font-light">
                                     latsons admin
-                                </motion.h1>
+                                </h1>
                                 <button
                                     onClick={() => setSidebarOpen(false)}
                                     className="lg:hidden p-1 hover:bg-white/10 rounded transition-colors"
@@ -101,9 +111,9 @@ const Admin = () => {
                                 </button>
                             </motion.div>
 
-                            {/* Navigation */}
+                            {/* Nav */}
                             <nav className="flex-1 p-4 space-y-1">
-                                {navigation.map((item, index) => (
+                                {navigation.map((item) => (
                                     <motion.button
                                         key={item.id}
                                         variants={itemVariants}
@@ -149,8 +159,8 @@ const Admin = () => {
                 )}
             </AnimatePresence>
 
-            {/* Main Content */}
-            <div className="flex-1 flex flex-col min-h-screen overflow-hidden lg:ml-0">
+            {/* Main Content Area */}
+            <div className="flex-1 flex flex-col h-screen lg:ml-0">
                 {/* Header */}
                 <header className="border-b border-white/10 bg-black/30 backdrop-blur-xl sticky top-0 z-30">
                     <div className="flex items-center px-6 py-4">
@@ -160,6 +170,7 @@ const Admin = () => {
                         >
                             {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
                         </button>
+
                         <div className="ml-auto flex items-center gap-3">
                             <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs tracking-tight">
                                 a
@@ -168,7 +179,7 @@ const Admin = () => {
                     </div>
                 </header>
 
-                {/* Content Area */}
+                {/* Scrollable Content */}
                 <main className="flex-1 overflow-auto">
                     <AnimatePresence mode="wait">
                         <motion.div
