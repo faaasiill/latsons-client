@@ -973,7 +973,7 @@ const ProductModal = ({
                                 Description
                             </label>
                             <textarea
-                                placeholder="Full product description (markdown/HTML allowed)"
+                                placeholder="Full product description"
                                 value={formData.description}
                                 onChange={(e) =>
                                     update("description", e.target.value)

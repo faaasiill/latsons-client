@@ -23,9 +23,7 @@ const Settings = () => {
 
     const cleanNumber = (num) => {
         if (!num) return "";
-        // Remove all non-digits
         let n = num.replace(/\D/g, "");
-        // Remove leading country code 91
         if (n.startsWith("91") && n.length > 10) {
             n = n.slice(2);
         }

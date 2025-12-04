@@ -1,7 +1,3 @@
-// ----------------------------------------------
-// PRODUCT DETAILS – APPLE INSPIRED (FINAL VERSION)
-// ----------------------------------------------
-
 import React, {
     useEffect,
     useState,
@@ -30,8 +26,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { useAlert } from "../../context/AlertContext";
 import Portal from "../../components/Portals/Portal";
-
-// -----------------------------------------------------
+import Spinner from "../../components/common/Spinner";
 
 const ProductDetails = () => {
     const { id } = useParams();
@@ -69,9 +64,7 @@ const ProductDetails = () => {
         qty: 1,
     });
 
-    // -----------------------------------------------------
     // LOAD PRODUCT + ADDRESS AUTO-FILL
-    // -----------------------------------------------------
     useEffect(() => {
         let active = true;
 
@@ -96,7 +89,6 @@ const ProductDetails = () => {
                 setProduct(p);
                 setAllProducts(all);
 
-                // LOAD ADDRESS IF USER LOGGED IN
                 if (user) {
                     const saved = await getSingleUserAddress(user.uid);
                     if (saved) {
@@ -130,10 +122,7 @@ const ProductDetails = () => {
         return () => (active = false);
     }, [id, user]);
 
-    // -----------------------------------------------------
     // PRODUCT DATA MEMOIZATION
-    // -----------------------------------------------------
-
     const features = useMemo(() => {
         if (!product?.keyFeatures?.[0]) return [];
         return product.keyFeatures[0].split(",").map((f) => f.trim());
@@ -162,16 +151,10 @@ const ProductDetails = () => {
         return product?.baseImages || [];
     }, [activeVariant, product]);
 
-    // -----------------------------------------------------
     // PRICING
-    // -----------------------------------------------------
-
     const totalPrice = (activeVariant?.price || 0) * quantity;
 
-    // -----------------------------------------------------
     // RECOMMENDED
-    // -----------------------------------------------------
-
     const recommended = useMemo(() => {
         if (!product || !allProducts.length) return [];
 
@@ -199,10 +182,7 @@ const ProductDetails = () => {
 
     const deferredRecommended = useDeferredValue(recommended);
 
-    // -----------------------------------------------------
     // FORM HANDLERS
-    // -----------------------------------------------------
-
     const handleForm = (e) =>
         setFormData({ ...formData, [e.target.name]: e.target.value });
 
@@ -211,7 +191,7 @@ const ProductDetails = () => {
 
     // Converts user-given color into a valid CSS color
     const normalizeColor = (input) => {
-        if (!input) return "#999"; // fallback gray
+        if (!input) return "#999";
 
         let color = input.trim().toLowerCase();
 
@@ -276,7 +256,7 @@ const ProductDetails = () => {
             }
         }
 
-        // 🔥 CREATE ORDER IN FIREBASE
+        // CREATE ORDER IN FIREBASE
         try {
             await createOrder({
                 userId: user?.uid || null,
@@ -297,7 +277,7 @@ const ProductDetails = () => {
             return;
         }
 
-        // 🔥 REDUCE STOCK
+        // REDUCE STOCK
         try {
             const newStock = Math.max(0, activeVariant.stock - quantity);
             await updateVariantStock(
@@ -309,7 +289,7 @@ const ProductDetails = () => {
             console.log("Stock Update Failed:", err);
         }
 
-        // 🔥 SEND MESSAGE
+        // SEND MESSAGE
         if (!whatsappNumber) {
             showError("Sorry you cant purchase at this moment");
             return;
@@ -336,20 +316,14 @@ const ProductDetails = () => {
         setShowCheckout(false);
     };
 
-    // -----------------------------------------------------
     // OUT OF STOCK — AUTO OPEN REMINDER POPUP
-    // -----------------------------------------------------
-
     useEffect(() => {
         if (!loading && activeVariant && activeVariant.stock === 0) {
             setShowReminder(true);
         }
     }, [activeVariant, loading]);
 
-    // -----------------------------------------------------
     // REMINDER SUBMIT
-    // -----------------------------------------------------
-
     const handleReminderSubmit = async () => {
         if (!reminderData.phone) {
             showError("Enter phone number");
@@ -378,23 +352,12 @@ const ProductDetails = () => {
         showSuccess("You will be notified when available.");
     };
 
-    // -----------------------------------------------------
     // LOADING UI
-    // -----------------------------------------------------
-
-    if (loading)
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-black text-white">
-                <div className="w-10 h-10 border-4 border-zinc-700 border-t-white rounded-full animate-spin" />
-            </div>
-        );
+    if (loading) return <Spinner />;
 
     if (!product) return null;
 
-    // -----------------------------------------------------
     // MAIN UI
-    // -----------------------------------------------------
-
     return (
         <div className="min-h-screen bg-black text-white">
             {/* HEADER */}
@@ -560,10 +523,7 @@ const ProductDetails = () => {
                     )}
                 </div>
             </div>
-
-            {/* ------------------------------ */}
-            {/* CHECKOUT MODAL (APPLE STYLE) */}
-            {/* ------------------------------ */}
+            {/* CHECKOUT MODAL */}
             <Portal>
                 <AnimatePresence>
                     {showCheckout && (
@@ -571,7 +531,7 @@ const ProductDetails = () => {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-[9999] text-white"
+                            className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 z-[9999] text-white"
                             onClick={() => setShowCheckout(false)}
                         >
                             <motion.div
@@ -579,9 +539,9 @@ const ProductDetails = () => {
                                 animate={{ scale: 1, opacity: 1 }}
                                 exit={{ scale: 0.9, opacity: 0 }}
                                 onClick={(e) => e.stopPropagation()}
-                                className="bg-zinc-900/80 border border-zinc-700 rounded-2xl p-8 max-w-md w-full tracking-tight text-white"
+                                className="bg-zinc-900/80 border border-zinc-700 rounded-2xl p-5 sm:p-8 max-w-md w-full tracking-tight text-white max-h-[85vh] overflow-y-auto"
                             >
-                                <h2 className="text-2xl font-semibold mb-6">
+                                <h2 className="text-xl sm:text-2xl font-semibold mb-5">
                                     Shipping Details
                                 </h2>
 
@@ -596,7 +556,7 @@ const ProductDetails = () => {
                                                     name={f}
                                                     value={formData[f]}
                                                     onChange={handleForm}
-                                                    className="mt-1 px-4 py-3 w-full bg-zinc-800 border border-zinc-700 rounded-xl"
+                                                    className="mt-1 px-3 py-2.5 sm:px-4 sm:py-3 w-full bg-zinc-800 border border-zinc-700 rounded-xl text-sm"
                                                 />
                                             </div>
                                         )
@@ -608,29 +568,29 @@ const ProductDetails = () => {
                                         </label>
                                         <textarea
                                             name="address"
-                                            value={formData.address}
                                             rows={3}
+                                            value={formData.address}
                                             onChange={handleForm}
-                                            className="mt-1 px-4 py-3 w-full bg-zinc-800 border border-zinc-700 rounded-xl"
+                                            className="mt-1 px-3 py-2.5 sm:px-4 sm:py-3 w-full bg-zinc-800 border border-zinc-700 rounded-xl text-sm"
                                         />
                                     </div>
 
                                     <button
                                         onClick={handleCheckoutSubmit}
-                                        className="w-full py-4 bg-white text-black rounded-full font-semibold mt-4"
+                                        className="w-full py-3.5 sm:py-4 bg-white text-black rounded-full font-semibold mt-4 text-sm sm:text-base"
                                     >
                                         Pay ₹
                                         {totalPrice.toLocaleString("en-IN")}
                                     </button>
                                 </div>
+
+                                <div className="h-3 sm:h-0"></div>
                             </motion.div>
                         </motion.div>
                     )}
                 </AnimatePresence>
             </Portal>
-            {/* ------------------------------ */}
-            {/* REMINDER MODAL (AUTO ON OOS) */}
-            {/* ------------------------------ */}
+            {/* REMINDER MODAL */}
             <Portal>
                 <AnimatePresence>
                     {showReminder && (
@@ -646,14 +606,14 @@ const ProductDetails = () => {
                                 animate={{ scale: 1 }}
                                 exit={{ scale: 0.9 }}
                                 onClick={(e) => e.stopPropagation()}
-                                className="bg-zinc-900/80 border border-zinc-700 rounded-2xl p-8 max-w-md w-full tracking-tight text-white"
+                                className="bg-zinc-900/80 border border-zinc-700 rounded-2xl p-5 sm:p-8 max-w-md w-full tracking-tight text-white max-h-[85vh] overflow-y-auto"
                             >
-                                <h2 className="text-xl font-semibold mb-4">
+                                <h2 className="text-xl sm:text-2xl font-semibold mb-5">
                                     Notify Me When Available
                                 </h2>
 
                                 <div className="space-y-4">
-                                    {/* PHONE IS ALWAYS ASKED */}
+                                    {/* PHONE */}
                                     <div>
                                         <label className="text-sm text-zinc-400">
                                             Phone Number
@@ -662,7 +622,7 @@ const ProductDetails = () => {
                                             name="phone"
                                             value={reminderData.phone}
                                             onChange={handleReminderForm}
-                                            className="px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1"
+                                            className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
                                         />
                                     </div>
 
@@ -678,9 +638,10 @@ const ProductDetails = () => {
                                                     onChange={
                                                         handleReminderForm
                                                     }
-                                                    className="px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1"
+                                                    className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
                                                 />
                                             </div>
+
                                             <div>
                                                 <label className="text-sm text-zinc-400">
                                                     Pincode
@@ -690,9 +651,10 @@ const ProductDetails = () => {
                                                     onChange={
                                                         handleReminderForm
                                                     }
-                                                    className="px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1"
+                                                    className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
                                                 />
                                             </div>
+
                                             <div>
                                                 <label className="text-sm text-zinc-400">
                                                     Address
@@ -703,7 +665,7 @@ const ProductDetails = () => {
                                                     onChange={
                                                         handleReminderForm
                                                     }
-                                                    className="px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1"
+                                                    className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
                                                 />
                                             </div>
                                         </>
@@ -719,17 +681,19 @@ const ProductDetails = () => {
                                             name="qty"
                                             value={reminderData.qty}
                                             onChange={handleReminderForm}
-                                            className="px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1"
+                                            className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
                                         />
                                     </div>
 
                                     <button
-                                        className="w-full py-4 bg-white text-black rounded-full font-semibold mt-4"
+                                        className="w-full py-3.5 sm:py-4 bg-white text-black rounded-full font-semibold mt-4 text-sm sm:text-base"
                                         onClick={handleReminderSubmit}
                                     >
                                         Submit Request
                                     </button>
                                 </div>
+
+                                <div className="h-3 sm:h-0"></div>
                             </motion.div>
                         </motion.div>
                     )}

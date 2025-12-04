@@ -7,7 +7,7 @@ import {
     orderBy,
     query,
     doc,
-    updateDoc
+    updateDoc,
 } from "firebase/firestore";
 import { app } from "./firebaseConfig";
 
@@ -20,7 +20,7 @@ export const createOrder = async (order) => {
     return await addDoc(ref, {
         ...order,
         createdAt: serverTimestamp(),
-        status: "pending",  // default status
+        status: "pending", 
     });
 };
 
@@ -44,7 +44,7 @@ export const getAllOrders = async () => {
 
 // ------------ UPDATE ORDER STATUS ------------
 export const updateOrderStatus = async (orderId, status) => {
-    const allowed = ["pending", "received", "reject"];
+    const allowed = ["pending", "completed", "reject"];
 
     if (!allowed.includes(status)) {
         throw new Error(

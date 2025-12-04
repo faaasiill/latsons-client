@@ -33,8 +33,8 @@ export const getAllProductsA = async (options = {}) => {
             category = null,
             brand = null,
             isListed = null,
-            limitCount = 10, // Default limit
-            lastVisible = null, // The cursor for pagination
+            limitCount = 10,
+            lastVisible = null,
             orderByField = "createdAt",
             orderDirection = "desc",
         } = options;
@@ -42,35 +42,33 @@ export const getAllProductsA = async (options = {}) => {
         let q = collection(db, PRODUCTS_COLLECTION);
         const constraints = [];
 
-        // 1. Add Filters
-        // Note: Ensure Firestore indexes exist for these combinations
+        // Add Filters
         if (category) {
-    const normalized = category.toLowerCase();
+            const normalized = category.toLowerCase();
 
-    // Supports: mobile / mobiles, accessory / accessories
-    const categoryList =
-        normalized === "mobiles"
-            ? ["mobile", "mobiles"]
-            : normalized === "accessories"
-            ? ["accessory", "accessories"]
-            : [normalized];
+            const categoryList =
+                normalized === "mobiles"
+                    ? ["mobile", "mobiles"]
+                    : normalized === "accessories"
+                    ? ["accessory", "accessories"]
+                    : [normalized];
 
-    constraints.push(where("category", "in", categoryList));
-}
+            constraints.push(where("category", "in", categoryList));
+        }
 
         if (brand) constraints.push(where("brand", "==", brand));
         if (isListed !== null)
             constraints.push(where("isListed", "==", isListed));
 
-        // 2. Add Ordering
+        // Add Ordering
         constraints.push(orderBy(orderByField, orderDirection));
 
-        // 3. Add Pagination Cursor
+        //  Add Pagination Cursor
         if (lastVisible) {
             constraints.push(startAfter(lastVisible));
         }
 
-        // 4. Add Limit
+        // Add Limit
         if (limitCount) constraints.push(limit(limitCount));
 
         q = query(q, ...constraints);
@@ -79,23 +77,20 @@ export const getAllProductsA = async (options = {}) => {
         const products = [];
 
         querySnapshot.forEach((doc) => {
-    const data = doc.data();
-    const { id: _, ...cleanData } = data;
+            const data = doc.data();
+            const { id: _, ...cleanData } = data;
 
-    products.push({
-        id: doc.id,
-        ...cleanData,
-    });
-});
+            products.push({
+                id: doc.id,
+                ...cleanData,
+            });
+        });
 
-
-        // Get the last visible document for the next page query
         const lastVisibleDoc =
             querySnapshot.docs[querySnapshot.docs.length - 1];
 
         console.log(`Fetched ${products.length} products`);
 
-        // Return object containing data and cursor
         return { products, lastVisible: lastVisibleDoc };
     } catch (error) {
         console.error("Error getting products:", error);
@@ -196,13 +191,11 @@ export const getAllProducts = async (options = {}) => {
         querySnapshot.forEach((doc) => {
             const data = doc.data();
 
-            // Remove 'id' field from document data if it exists to avoid conflicts
-            // Firestore document IDs should come from doc.id, not from the document data
             const { id: _, ...cleanData } = data;
 
             products.push({
-                id: doc.id, // Always use Firestore's auto-generated document ID
-                ...cleanData, // Spread the rest of the data without the 'id' field
+                id: doc.id,
+                ...cleanData,
             });
         });
 
@@ -371,25 +364,24 @@ export const getProductDetails = async (productId) => {
 };
 
 export const getListedProductsForDetails = async () => {
-  try {
-    const q = query(
-      collection(db, PRODUCTS_COLLECTION),
-      where("isListed", "==", true)
-    );
+    try {
+        const q = query(
+            collection(db, PRODUCTS_COLLECTION),
+            where("isListed", "==", true)
+        );
 
-    const snap = await getDocs(q);
-    const list = [];
+        const snap = await getDocs(q);
+        const list = [];
 
-    snap.forEach((docSnap) => {
-      const data = docSnap.data();
-      const { id: _, ...clean } = data;  
-      list.push({ id: docSnap.id, ...clean });
-    });
+        snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            const { id: _, ...clean } = data;
+            list.push({ id: docSnap.id, ...clean });
+        });
 
-    return list;
-  } catch (err) {
-    console.error("Error loading listed products:", err);
-    return [];
-  }
+        return list;
+    } catch (err) {
+        console.error("Error loading listed products:", err);
+        return [];
+    }
 };
-

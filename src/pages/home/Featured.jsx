@@ -22,9 +22,7 @@ export default function Featured() {
     const navigate = useNavigate();
     const { showWarning } = useAlert();
 
-    /* ----------------------------------------------
-    FETCH PRODUCTS
-    ---------------------------------------------- */
+    // FETCH PRODUCTS
     useEffect(() => {
         const fetchProducts = async () => {
             try {
@@ -54,7 +52,6 @@ export default function Featured() {
             } finally {
                 setLoading(false);
 
-                // IMPORTANT: refresh ScrollTrigger AFTER load
                 setTimeout(() => ScrollTrigger.refresh(), 100);
             }
         };
@@ -103,9 +100,7 @@ export default function Featured() {
             ? [...currentData, ...currentData, ...currentData]
             : [];
 
-    /* ----------------------------------------------
-    GSAP BASE
-    ---------------------------------------------- */
+    // GSAP BASE
     const viewportRef = useRef(null);
     const trackRef = useRef(null);
     const quickSetRef = useRef(null);
@@ -125,9 +120,7 @@ export default function Featured() {
         return pos;
     };
 
-    /* ----------------------------------------------
-    AUTO-SCROLL
-    ---------------------------------------------- */
+    // AUTO-SCROLL
     useEffect(() => {
         if (!trackRef.current || currentData.length === 0) return;
 
@@ -153,15 +146,13 @@ export default function Featured() {
         };
     }, [currentData.length]);
 
-    /* ----------------------------------------------
-    DRAG
-    ---------------------------------------------- */
+    // DRAG
     useEffect(() => {
         const viewport = viewportRef.current;
         if (!viewport || currentData.length === 0) return;
 
         const onDown = (e) => {
-            if (e.target.closest("button, a")) return; // don't drag over buttons
+            if (e.target.closest("button, a")) return;
 
             if (e.pointerType === "mouse" && e.button !== 0) return;
 
@@ -243,9 +234,7 @@ export default function Featured() {
         };
     }, [currentData.length]);
 
-    /* ----------------------------------------------
-    TAB SWIPE
-    ---------------------------------------------- */
+    // TAB SWIPE
     const tabPointer = useRef({ dragging: false, startX: 0 });
 
     const onTabDown = (e) => {
@@ -263,14 +252,11 @@ export default function Featured() {
         if (Math.abs(dist) > 50) {
             if (dist > 0 && activeTab < tabs.length - 1)
                 setActiveTab((v) => v + 1);
-            else if (dist < 0 && activeTab > 0)
-                setActiveTab((v) => v - 1);
+            else if (dist < 0 && activeTab > 0) setActiveTab((v) => v - 1);
         }
     };
 
-    /* ----------------------------------------------
-    BUY NOW
-    ---------------------------------------------- */
+    // BUY NOW
     const handleBuyNow = (product) => {
         if (!product?.id) {
             showWarning("Unable to open product details.");
@@ -279,9 +265,6 @@ export default function Featured() {
         navigate(`/products/${product.id}`);
     };
 
-    /* ----------------------------------------------
-    IMPORTANT FIX: REMOVE GPU TRANSFORM FROM WRAPPER
-    ---------------------------------------------- */
     const gpuWrapStyle = {
         willChange: "transform",
         contain: "layout paint",
@@ -289,10 +272,7 @@ export default function Featured() {
         WebkitBackfaceVisibility: "hidden",
     };
 
-    /* ----------------------------------------------
-    RENDER
-    ---------------------------------------------- */
-
+    // RENDER;
     if (loading) return <Spinner />;
 
     return (
@@ -337,7 +317,10 @@ export default function Featured() {
                     {/* CAROUSEL */}
                     {currentData.length > 0 && (
                         <div className="relative tracking-tighter -mx-6">
-                            <div ref={viewportRef} className="overflow-hidden px-6">
+                            <div
+                                ref={viewportRef}
+                                className="overflow-hidden px-6"
+                            >
                                 <div ref={trackRef} className="flex gap-6">
                                     {tripleData.map((item, idx) => (
                                         <article
@@ -372,10 +355,12 @@ export default function Featured() {
                                                 className="absolute bottom-0 left-0 w-full pointer-events-none z-10"
                                                 style={{
                                                     height: "56%",
-                                                    backdropFilter: "blur(22px)",
+                                                    backdropFilter:
+                                                        "blur(22px)",
                                                     WebkitBackdropFilter:
                                                         "blur(22px)",
-                                                    background: "rgba(0,0,0,0.32)",
+                                                    background:
+                                                        "rgba(0,0,0,0.32)",
                                                     maskImage:
                                                         "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.95) 22%, rgba(0,0,0,0.75) 40%, rgba(0,0,0,0.40) 60%, rgba(0,0,0,0) 100%)",
                                                     WebkitMaskImage:
@@ -408,7 +393,9 @@ export default function Featured() {
 
                                                     <button
                                                         onClick={() =>
-                                                            handleBuyNow(item.productData)
+                                                            handleBuyNow(
+                                                                item.productData
+                                                            )
                                                         }
                                                         className="
                                                             px-5 py-3 rounded-full font-bold text-sm bg-white text-black

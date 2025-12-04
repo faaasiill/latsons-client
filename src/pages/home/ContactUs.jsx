@@ -3,7 +3,6 @@ import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Lucide Icons (Apple-like thin icons)
 import {
     Mail,
     Phone,
@@ -39,7 +38,7 @@ export default function ContactUsIphone() {
     const INDICATOR_WIDTH = 100;
     const BTN_HEIGHT = 43;
 
-    // ================= AUTOSCALE ==================
+    // AUTOSCALE
     useEffect(() => {
         function scaleDevice() {
             const vw = window.innerWidth * 0.9;
@@ -57,7 +56,7 @@ export default function ContactUsIphone() {
         return () => window.removeEventListener("resize", scaleDevice);
     }, []);
 
-    // ================= FADE IN ==================
+    // FADE IN
     useLayoutEffect(() => {
         gsap.fromTo(
             wrapperRef.current,
@@ -66,7 +65,7 @@ export default function ContactUsIphone() {
         );
     }, []);
 
-    // ================= INDICATOR SLIDE ==================
+    // INDICATOR SLIDE
     useEffect(() => {
         const index = tabs.findIndex((t) => t.id === active);
         const offsetX = index * BTN_WIDTH;
@@ -100,9 +99,6 @@ export default function ContactUsIphone() {
         });
     };
 
-    // -----------------------------------------------------------------------------
-    // APPLE-LIKE SECTION GROUP COMPONENTS (Lucide icons)
-    // -----------------------------------------------------------------------------
     const Section = ({ title, children }) => (
         <div className="space-y-1">
             {title && (
@@ -134,22 +130,25 @@ export default function ContactUsIphone() {
                 target="_blank"
                 className="flex items-center gap-3 px-4 py-3 active:bg-white/5 transition-colors"
             >
-                <IconComp size={18} className="text-gray-300" strokeWidth={1.5} />
+                <IconComp
+                    size={18}
+                    className="text-gray-300"
+                    strokeWidth={1.5}
+                />
 
                 <div className="flex flex-col">
                     <div className="text-[15px] text-gray-100">{label}</div>
-                    {value && <div className="text-sm text-gray-400">{value}</div>}
+                    {value && (
+                        <div className="text-sm text-gray-400">{value}</div>
+                    )}
                 </div>
             </Wrapper>
         );
     };
 
-    // -----------------------------------------------------------------------------
-    // TAB CONTENT (APPLE STYLE + LUCIDE ICONS)
-    // -----------------------------------------------------------------------------
     const renderContent = () => {
         switch (active) {
-            // ================= EMAIL =================
+            // EMAIL
             case "email":
                 return (
                     <div className="space-y-5">
@@ -190,7 +189,7 @@ export default function ContactUsIphone() {
                     </div>
                 );
 
-            // ================= PHONE =================
+            // PHONE
             case "phone":
                 return (
                     <div className="space-y-5">
@@ -212,12 +211,16 @@ export default function ContactUsIphone() {
                         </Section>
 
                         <Section title="Availability">
-                            <Row icon={Clock} label="Mon–Sat" value="10 AM – 7 PM" />
+                            <Row
+                                icon={Clock}
+                                label="Mon–Sat"
+                                value="10 AM – 7 PM"
+                            />
                         </Section>
                     </div>
                 );
 
-            // ================= OFFICE =================
+            // OFFICE
             case "office":
                 return (
                     <div className="space-y-5">
@@ -245,9 +248,7 @@ export default function ContactUsIphone() {
         }
     };
 
-    // -----------------------------------------------------------------------------
     // MAIN RENDER
-    // -----------------------------------------------------------------------------
     return (
         <section className="w-full h-[120vh] flex items-center justify-center bg-black overflow-hidden">
             <div

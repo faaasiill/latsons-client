@@ -9,13 +9,13 @@ import {
     ShieldOff,
     Trash2,
     X,
+    ArrowUpRight,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useAlert } from "../../context/AlertContext";
 import Portal from "../../components/Portals/Portal";
 
-
-const UserManagement = () => {
+const UserManagement = ({ goToAddress }) => {
     const [users, setUsers] = useState([]);
     const [filteredUsers, setFilteredUsers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -39,9 +39,7 @@ const UserManagement = () => {
 
     const { showSuccess, showError, showWarning } = useAlert();
 
-    /* ------------------------------------
-       FETCH USERS
-    ------------------------------------ */
+    //    FETCH USERS
     useEffect(() => {
         fetchUsers();
     }, []);
@@ -58,9 +56,7 @@ const UserManagement = () => {
         }
     };
 
-    /* ------------------------------------
-       FILTER USERS
-    ------------------------------------ */
+    //    FILTER USERS
     useEffect(() => {
         let filtered = [...users];
 
@@ -68,7 +64,9 @@ const UserManagement = () => {
             filtered = filtered.filter(
                 (u) =>
                     u.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                    u.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    u.email
+                        ?.toLowerCase()
+                        .includes(searchQuery.toLowerCase()) ||
                     u.phoneNumber?.includes(searchQuery)
             );
         }
@@ -88,9 +86,7 @@ const UserManagement = () => {
         setFilteredUsers(filtered);
     }, [users, searchQuery, filterRole, filterStatus]);
 
-    /* ------------------------------------
-       MENU - TOGGLE & POSITION
-    ------------------------------------ */
+    //    MENU - TOGGLE & POSITION
     const openMenu = (event, user) => {
         // Toggle same user menu
         if (activeMenuUser?.uid === user.uid) {
@@ -109,9 +105,7 @@ const UserManagement = () => {
 
     const closeMenu = () => setActiveMenuUser(null);
 
-    /* ------------------------------------
-       CLOSE MENU ON OUTSIDE CLICK & ESC
-    ------------------------------------ */
+    //    CLOSE MENU ON OUTSIDE CLICK & ESC
     useEffect(() => {
         const handleClickOutside = (e) => {
             if (!activeMenuUser) return;
@@ -137,9 +131,7 @@ const UserManagement = () => {
         };
     }, [activeMenuUser]);
 
-    /* ------------------------------------
-       USER ACTIONS
-    ------------------------------------ */
+    //    USER ACTIONS
     const handleToggleStatus = async (uid, status) => {
         try {
             status ? await deactivateUser(uid) : await reactivateUser(uid);
@@ -186,9 +178,7 @@ const UserManagement = () => {
         }
     };
 
-    /* ------------------------------------
-       DATE FORMATTER
-    ------------------------------------ */
+    //    DATE FORMATTER
     const formatDate = (ts) => {
         if (!ts) return "N/A";
         const d = ts.toDate ? ts.toDate() : new Date(ts.seconds * 1000);
@@ -199,9 +189,7 @@ const UserManagement = () => {
         });
     };
 
-    /* ------------------------------------
-       LOADING
-    ------------------------------------ */
+    //    LOADING
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
@@ -210,12 +198,12 @@ const UserManagement = () => {
         );
     }
 
-    /* ------------------------------------
-       RENDER
-    ------------------------------------ */
+    //    RENDER
     return (
         <div className="space-y-6 max-w-7xl mx-auto px-4">
-            <h1 className="text-2xl font-light tracking-tight">user management</h1>
+            <h1 className="text-2xl font-light tracking-tight">
+                user management
+            </h1>
 
             {/* Filters */}
             <div className="flex flex-col sm:flex-row gap-4">
@@ -286,7 +274,9 @@ const UserManagement = () => {
                                             />
                                         ) : (
                                             <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs">
-                                                {user.name?.charAt(0).toUpperCase()}
+                                                {user.name
+                                                    ?.charAt(0)
+                                                    .toUpperCase()}
                                             </div>
                                         )}
                                         {user.name}
@@ -309,8 +299,12 @@ const UserManagement = () => {
                                                     : "bg-blue-500/10 text-blue-400"
                                             }`}
                                         >
-                                            {user.isAdmin && <Shield size={12} />}
-                                            {user.isAdmin ? "admin" : "customer"}
+                                            {user.isAdmin && (
+                                                <Shield size={12} />
+                                            )}
+                                            {user.isAdmin
+                                                ? "admin"
+                                                : "customer"}
                                         </span>
                                     </td>
 
@@ -327,7 +321,9 @@ const UserManagement = () => {
                                             ) : (
                                                 <UserX size={12} />
                                             )}
-                                            {user.isListed ? "active" : "inactive"}
+                                            {user.isListed
+                                                ? "active"
+                                                : "inactive"}
                                         </span>
                                     </td>
 
@@ -341,6 +337,19 @@ const UserManagement = () => {
                                             className="menu-btn p-1 hover:bg-white/10 rounded"
                                         >
                                             <MoreVertical size={16} />
+                                        </button>
+                                    </td>
+                                    <td className="px-6 py-4 items-center gap-2">
+                                        {/* Go to Address Button */}
+                                        <button
+                                            onClick={() => goToAddress(user)}
+                                            className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs hover:bg-blue-500/30 transition flex items-center gap-1"
+                                        >
+                                            <span>address</span>
+                                            <ArrowUpRight
+                                                size={13}
+                                                className="mt-[1px]"
+                                            />
                                         </button>
                                     </td>
                                 </motion.tr>
@@ -378,7 +387,9 @@ const UserManagement = () => {
                                 ) : (
                                     <UserCheck size={14} />
                                 )}
-                                {activeMenuUser.isListed ? "deactivate" : "activate"}
+                                {activeMenuUser.isListed
+                                    ? "deactivate"
+                                    : "activate"}
                             </button>
 
                             <button
@@ -389,7 +400,9 @@ const UserManagement = () => {
                                     )
                                 }
                                 className="w-full px-4 py-2 text-left text-sm hover:bg-white/5 flex gap-2"
-                                disabled={activeMenuUser.uid === currentUser?.uid}
+                                disabled={
+                                    activeMenuUser.uid === currentUser?.uid
+                                }
                             >
                                 {activeMenuUser.isAdmin ? (
                                     <ShieldOff size={14} />
@@ -407,7 +420,9 @@ const UserManagement = () => {
                                     closeMenu();
                                 }}
                                 className="w-full px-4 py-2 text-left text-sm hover:bg-red-500/10 text-red-400 flex gap-2"
-                                disabled={activeMenuUser.uid === currentUser?.uid}
+                                disabled={
+                                    activeMenuUser.uid === currentUser?.uid
+                                }
                             >
                                 <Trash2 size={14} />
                                 delete user

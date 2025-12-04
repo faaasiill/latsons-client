@@ -1,7 +1,3 @@
-// ----------------------------------------------
-// FIREBASE WHATSAPP SYSTEM SETTINGS SERVICE (FIXED)
-// ----------------------------------------------
-
 import {
     getFirestore,
     doc,
@@ -15,9 +11,7 @@ import { app } from "./firebaseConfig";
 const db = getFirestore(app);
 const SETTINGS_DOC = doc(db, "systemSettings", "whatsapp");
 
-// ----------------------------------------------
-// ENSURE DOCUMENT EXISTS
-// ----------------------------------------------
+// DOCUMENT EXISTS
 const ensureDocument = async () => {
     const snap = await getDoc(SETTINGS_DOC);
     if (!snap.exists()) {
@@ -29,20 +23,16 @@ const ensureDocument = async () => {
     }
 };
 
-// ----------------------------------------------
 // GET SETTINGS
-// ----------------------------------------------
 export const getWhatsAppSettings = async () => {
-    await ensureDocument(); // <-- Critical
+    await ensureDocument();
     const snap = await getDoc(SETTINGS_DOC);
     return snap.data();
 };
 
-// ----------------------------------------------
 // ADD NUMBER
-// ----------------------------------------------
 export const addWhatsAppNumber = async ({ name, number }) => {
-    await ensureDocument(); // <-- Prevents crash
+    await ensureDocument();
 
     const snap = await getDoc(SETTINGS_DOC);
     const data = snap.data();
@@ -62,9 +52,7 @@ export const addWhatsAppNumber = async ({ name, number }) => {
     return newEntry.id;
 };
 
-// ----------------------------------------------
 // SET ACTIVE NUMBER
-// ----------------------------------------------
 export const setActiveWhatsAppNumber = async (id) => {
     await ensureDocument();
 
@@ -85,9 +73,7 @@ export const setActiveWhatsAppNumber = async (id) => {
     });
 };
 
-// ----------------------------------------------
 // DELETE NUMBER
-// ----------------------------------------------
 export const deleteWhatsAppNumber = async (id) => {
     await ensureDocument();
 
@@ -99,7 +85,6 @@ export const deleteWhatsAppNumber = async (id) => {
 
     let activeNumber = data.activeNumber;
 
-    // If you deleted the active number → auto-select next one
     if (deletedWasActive) {
         if (remaining.length > 0) {
             remaining[0].isActive = true;

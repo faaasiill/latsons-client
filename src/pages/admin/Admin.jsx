@@ -14,12 +14,20 @@ import {
 import Dashboard from "./Dashboard";
 import Products from "./Products";
 import UserManagement from "./UserManagement";
+import AddressManagement from "./AddressManagement";
 import Settings from "./Settings";
 import Orders from "./Orders";
+import { useAuth } from "../../context/AuthContext";
+import { useAlert } from "../../context/AlertContext";
 
 const Admin = () => {
     const [activeTab, setActiveTab] = useState("dashboard");
     const [sidebarOpen, setSidebarOpen] = useState(true);
+
+    const { logoutUser } = useAuth();
+    const { showSuccess, showError } = useAlert();
+
+    const [selectedUserForAddress, setSelectedUserForAddress] = useState(null);
 
     // Auto close sidebar on mobile
     useEffect(() => {
@@ -39,6 +47,7 @@ const Admin = () => {
         { id: "products", label: "products", icon: Package },
         { id: "orders", label: "orders", icon: ShoppingCart },
         { id: "users", label: "users", icon: Users },
+        { id: "address", label: "addresses", icon: Package },
         { id: "settings", label: "settings", icon: SettingsIcon },
     ];
 
@@ -51,7 +60,19 @@ const Admin = () => {
             case "orders":
                 return <Orders />;
             case "users":
-                return <UserManagement />;
+                return (
+                    <UserManagement
+                        goToAddress={(user) => {
+                            setSelectedUserForAddress(user);
+                            setActiveTab("address");
+                        }}
+                    />
+                );
+
+            case "address":
+                return (
+                    <AddressManagement selectedUser={selectedUserForAddress} />
+                );
             case "settings":
                 return <Settings />;
             default:
@@ -135,7 +156,19 @@ const Admin = () => {
                                 variants={itemVariants}
                                 className="p-4 border-t border-white/10"
                             >
-                                <button className="w-full flex items-center gap-3 px-4 py-3 text-sm tracking-tight text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all duration-300">
+                                <button
+                                    onClick={async () => {
+                                        try {
+                                            await logoutUser();
+                                            showSuccess(
+                                                "Logged out successfully"
+                                            );
+                                        } catch (err) {
+                                            showError("Logout failed");
+                                        }
+                                    }}
+                                    className="w-full flex items-center gap-3 px-4 py-3 text-sm tracking-tight text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all duration-300"
+                                >
                                     <LogOut size={18} />
                                     <span>logout</span>
                                 </button>

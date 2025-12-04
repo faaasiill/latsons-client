@@ -53,22 +53,20 @@ body {
     background-clip: text;
 }
 
-
-
 /* hint the browser for elements that change with transforms */
 #smooth-content,
 #smooth-content * {
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
 }
 
 /* for heavy background images: avoid reflows by using transforms for parallax */
 .card img {
-  transform: translateZ(0);
+    transform: translateZ(0);
 }
 
 /* lazy-load images where possible */
 img {
-  image-rendering: auto;
+    image-rendering: auto;
 }

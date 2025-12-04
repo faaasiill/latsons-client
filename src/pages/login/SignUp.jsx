@@ -47,7 +47,9 @@ const SignUp = () => {
                 navigate("/");
             }, 1500);
         } catch (err) {
-            showError(err.message || "Failed to create account. Please try again.");
+            showError(
+                err.message || "Failed to create account. Please try again."
+            );
         }
     };
 

@@ -5,15 +5,14 @@ import { TrendingUp, ShoppingCart, Package, BarChart } from "lucide-react";
 
 import { getAllOrders } from "../../firebase/orderService";
 import { getAllProducts } from "../../firebase/productService";
+import Spinner from "../../components/common/Spinner";
 
 const Dashboard = () => {
     const [orders, setOrders] = useState([]);
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // ----------------------------
     // FETCH DATA ONLY ONCE
-    // ----------------------------
     useEffect(() => {
         let active = true;
 
@@ -38,9 +37,7 @@ const Dashboard = () => {
         return () => (active = false);
     }, []);
 
-    // ----------------------------
     // MEMOIZED COMPUTATIONS
-    // ----------------------------
     const stats = useMemo(() => {
         if (loading) {
             return {
@@ -74,8 +71,10 @@ const Dashboard = () => {
         // Revenue calculator
         const revenueOf = (list) =>
             list
-                .filter((o) => o.status?.toLowerCase() === "completed")
-                .reduce((sum, o) => sum + Number(o.amount || 0), 0);
+                .filter((o) =>
+                    ["completed", "received"].includes(o.status?.toLowerCase())
+                )
+                .reduce((sum, o) => sum + Number(o.totalPrice || 0), 0);
 
         const currentRevenue = revenueOf(currentOrders);
         const previousRevenue = revenueOf(previousOrders);
@@ -95,7 +94,7 @@ const Dashboard = () => {
             ordersChange: grow(currentOrders.length, previousOrders.length),
 
             totalProducts: products.length,
-            productsChange: products.length ? 5 : 0, // can customize
+            productsChange: products.length ? 5 : 0,
         };
     }, [orders, products, loading]);
 
@@ -127,15 +126,11 @@ const Dashboard = () => {
     ];
 
     const recentOrders = useMemo(() => {
-        return orders.slice(0, 5); // latest 5
+        return orders.slice(0, 5);
     }, [orders]);
 
     if (loading) {
-        return (
-            <div className="text-center py-10 text-white/60">
-                Loading dashboard...
-            </div>
-        );
+        return <Spinner />;
     }
 
     return (
@@ -225,13 +220,13 @@ const Dashboard = () => {
                                     </td>
 
                                     <td className="px-6 py-4 text-sm tracking-tight capitalize">
-                                        {order.customer || "Unknown"}
+                                        {order.address.name || "Unknown"}
                                     </td>
 
                                     <td className="px-6 py-4 text-sm tracking-tight">
                                         ₹
                                         {Number(
-                                            order.amount || 0
+                                            order.totalPrice || 0
                                         ).toLocaleString()}
                                     </td>
 

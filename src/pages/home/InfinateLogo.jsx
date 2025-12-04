@@ -80,7 +80,6 @@ const InfiniteLogo = () => {
     return (
         <>
             <section className="relative mx-auto max-w-3xl py-10 px-4">
-                
                 <div
                     className="overflow-hidden py-30"
                     style={{
@@ -88,7 +87,9 @@ const InfiniteLogo = () => {
                             "linear-gradient(to right, transparent, black, transparent)",
                     }}
                 >
-                    <h1 className="text-white pb-15 text-center text-2xl font-normal tracking-tight">Brands We Trust</h1>
+                    <h1 className="text-white pb-15 text-center text-2xl font-normal tracking-tight">
+                        Brands We Trust
+                    </h1>
                     <motion.div
                         className="flex w-max"
                         style={{

@@ -1,40 +1,37 @@
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  GoogleAuthProvider,
-  signOut,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  updateProfile,
-  setPersistence,
-  browserLocalPersistence
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signInWithPopup,
+    GoogleAuthProvider,
+    signOut,
+    onAuthStateChanged,
+    sendPasswordResetEmail,
+    updateProfile,
+    setPersistence,
+    browserLocalPersistence,
 } from "firebase/auth";
 import {
-  getFirestore,
-  doc,
-  setDoc,
-  getDoc,
-  getDocs,
-  updateDoc,
-  deleteDoc,
-  collection,
-  query,
-  where,
-  serverTimestamp
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    getDocs,
+    updateDoc,
+    deleteDoc,
+    collection,
+    query,
+    where,
+    serverTimestamp,
 } from "firebase/firestore";
 import { app } from "./firebaseConfig";
 
-// Initialize Auth and Firestore
 const auth = getAuth(app);
 const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 
-// Collection reference
 const USERS_COLLECTION = "users";
 
-// Set persistence to local (stays logged in after browser close)
 setPersistence(auth, browserLocalPersistence);
 
 /**
@@ -44,22 +41,22 @@ setPersistence(auth, browserLocalPersistence);
  * @returns {Promise<void>}
  */
 const createUserDocument = async (uid, userData) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    const userDoc = {
-      ...userData,
-      isAdmin: false, // Default to false
-      isListed: true, // Active user by default
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-    
-    await setDoc(userRef, userDoc);
-    console.log("User document created successfully");
-  } catch (error) {
-    console.error("Error creating user document:", error);
-    throw error;
-  }
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+        const userDoc = {
+            ...userData,
+            isAdmin: false, // Default to false
+            isListed: true, // Active user by default
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        };
+
+        await setDoc(userRef, userDoc);
+        console.log("User document created successfully");
+    } catch (error) {
+        console.error("Error creating user document:", error);
+        throw error;
+    }
 };
 
 /**
@@ -68,21 +65,21 @@ const createUserDocument = async (uid, userData) => {
  * @returns {Promise<Object|null>}
  */
 export const getUserDocument = async (uid) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    const userSnap = await getDoc(userRef);
-    
-    if (userSnap.exists()) {
-      return {
-        uid,
-        ...userSnap.data(),
-      };
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+        const userSnap = await getDoc(userRef);
+
+        if (userSnap.exists()) {
+            return {
+                uid,
+                ...userSnap.data(),
+            };
+        }
+        return null;
+    } catch (error) {
+        console.error("Error getting user document:", error);
+        throw error;
     }
-    return null;
-  } catch (error) {
-    console.error("Error getting user document:", error);
-    throw error;
-  }
 };
 
 /**
@@ -90,50 +87,59 @@ export const getUserDocument = async (uid) => {
  * @param {Object} userData - { email, password, name, phoneNumber }
  * @returns {Promise<Object>} - User object
  */
-export const signUpWithEmail = async ({ email, password, name, phoneNumber }) => {
-  try {
-    // Validate inputs
-    if (!email || !password || !name || !phoneNumber) {
-      throw new Error("All fields are required");
+export const signUpWithEmail = async ({
+    email,
+    password,
+    name,
+    phoneNumber,
+}) => {
+    try {
+        // Validate inputs
+        if (!email || !password || !name || !phoneNumber) {
+            throw new Error("All fields are required");
+        }
+
+        // Create auth user
+        const userCredential = await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+        const user = userCredential.user;
+
+        // Update display name
+        await updateProfile(user, { displayName: name });
+
+        // Create user document in Firestore
+        await createUserDocument(user.uid, {
+            email,
+            name,
+            phoneNumber,
+            displayName: name,
+        });
+
+        // Get complete user data
+        const userData = await getUserDocument(user.uid);
+
+        return {
+            uid: user.uid,
+            email: user.email,
+            ...userData,
+        };
+    } catch (error) {
+        console.error("Error signing up:", error);
+
+        // Handle specific Firebase errors
+        if (error.code === "auth/email-already-in-use") {
+            throw new Error("This email is already registered");
+        } else if (error.code === "auth/weak-password") {
+            throw new Error("Password should be at least 6 characters");
+        } else if (error.code === "auth/invalid-email") {
+            throw new Error("Invalid email address");
+        }
+
+        throw error;
     }
-
-    // Create auth user
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-
-    // Update display name
-    await updateProfile(user, { displayName: name });
-
-    // Create user document in Firestore
-    await createUserDocument(user.uid, {
-      email,
-      name,
-      phoneNumber,
-      displayName: name,
-    });
-
-    // Get complete user data
-    const userData = await getUserDocument(user.uid);
-
-    return {
-      uid: user.uid,
-      email: user.email,
-      ...userData,
-    };
-  } catch (error) {
-    console.error("Error signing up:", error);
-    
-    // Handle specific Firebase errors
-    if (error.code === "auth/email-already-in-use") {
-      throw new Error("This email is already registered");
-    } else if (error.code === "auth/weak-password") {
-      throw new Error("Password should be at least 6 characters");
-    } else if (error.code === "auth/invalid-email") {
-      throw new Error("Invalid email address");
-    }
-    
-    throw error;
-  }
 };
 
 /**
@@ -143,43 +149,49 @@ export const signUpWithEmail = async ({ email, password, name, phoneNumber }) =>
  * @returns {Promise<Object>} - User object
  */
 export const signInWithEmail = async (email, password) => {
-  try {
-    if (!email || !password) {
-      throw new Error("Email and password are required");
-    }
+    try {
+        if (!email || !password) {
+            throw new Error("Email and password are required");
+        }
 
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
+        const userCredential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+        const user = userCredential.user;
 
-    // Get user data from Firestore
-    const userData = await getUserDocument(user.uid);
-    
-    // Check if user is delisted (soft deleted)
-    if (userData && userData.isListed === false) {
-      await signOut(auth);
-      throw new Error("This account has been deactivated. Please contact support.");
-    }
+        // Get user data from Firestore
+        const userData = await getUserDocument(user.uid);
 
-    return {
-      uid: user.uid,
-      email: user.email,
-      ...userData,
-    };
-  } catch (error) {
-    console.error("Error signing in:", error);
-    
-    if (error.code === "auth/user-not-found") {
-      throw new Error("No user found with this email");
-    } else if (error.code === "auth/wrong-password") {
-      throw new Error("Incorrect password");
-    } else if (error.code === "auth/invalid-email") {
-      throw new Error("Invalid email address");
-    } else if (error.code === "auth/invalid-credential") {
-      throw new Error("Invalid email or password");
+        // Check if user is delisted (soft deleted)
+        if (userData && userData.isListed === false) {
+            await signOut(auth);
+            throw new Error(
+                "This account has been deactivated. Please contact support."
+            );
+        }
+
+        return {
+            uid: user.uid,
+            email: user.email,
+            ...userData,
+        };
+    } catch (error) {
+        console.error("Error signing in:", error);
+
+        if (error.code === "auth/user-not-found") {
+            throw new Error("No user found with this email");
+        } else if (error.code === "auth/wrong-password") {
+            throw new Error("Incorrect password");
+        } else if (error.code === "auth/invalid-email") {
+            throw new Error("Invalid email address");
+        } else if (error.code === "auth/invalid-credential") {
+            throw new Error("Invalid email or password");
+        }
+
+        throw error;
     }
-    
-    throw error;
-  }
 };
 
 /**
@@ -188,53 +200,55 @@ export const signInWithEmail = async (email, password) => {
  * @returns {Promise<Object>} - User object
  */
 export const signInWithGoogle = async (additionalData = {}) => {
-  try {
-    const result = await signInWithPopup(auth, googleProvider);
-    const user = result.user;
+    try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
 
-    // Check if user document exists
-    let userData = await getUserDocument(user.uid);
+        // Check if user document exists
+        let userData = await getUserDocument(user.uid);
 
-    // If new user, create document
-    if (!userData) {
-      const { phoneNumber = "" } = additionalData;
-      
-      await createUserDocument(user.uid, {
-        email: user.email,
-        name: user.displayName,
-        displayName: user.displayName,
-        phoneNumber,
-        photoURL: user.photoURL || "",
-        provider: "google",
-      });
+        // If new user, create document
+        if (!userData) {
+            const { phoneNumber = "" } = additionalData;
 
-      userData = await getUserDocument(user.uid);
-    } else {
-      // Check if user is delisted (soft deleted)
-      if (userData.isListed === false) {
-        await signOut(auth);
-        throw new Error("This account has been deactivated. Please contact support.");
-      }
+            await createUserDocument(user.uid, {
+                email: user.email,
+                name: user.displayName,
+                displayName: user.displayName,
+                phoneNumber,
+                photoURL: user.photoURL || "",
+                provider: "google",
+            });
+
+            userData = await getUserDocument(user.uid);
+        } else {
+            // Check if user is delisted (soft deleted)
+            if (userData.isListed === false) {
+                await signOut(auth);
+                throw new Error(
+                    "This account has been deactivated. Please contact support."
+                );
+            }
+        }
+
+        return {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName,
+            photoURL: user.photoURL,
+            ...userData,
+        };
+    } catch (error) {
+        console.error("Error signing in with Google:", error);
+
+        if (error.code === "auth/popup-closed-by-user") {
+            throw new Error("Sign-in popup was closed");
+        } else if (error.code === "auth/cancelled-popup-request") {
+            throw new Error("Sign-in was cancelled");
+        }
+
+        throw error;
     }
-
-    return {
-      uid: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      photoURL: user.photoURL,
-      ...userData,
-    };
-  } catch (error) {
-    console.error("Error signing in with Google:", error);
-    
-    if (error.code === "auth/popup-closed-by-user") {
-      throw new Error("Sign-in popup was closed");
-    } else if (error.code === "auth/cancelled-popup-request") {
-      throw new Error("Sign-in was cancelled");
-    }
-    
-    throw error;
-  }
 };
 
 /**
@@ -244,17 +258,17 @@ export const signInWithGoogle = async (additionalData = {}) => {
  * @returns {Promise<void>}
  */
 export const updateUserPhoneNumber = async (uid, phoneNumber) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    await updateDoc(userRef, {
-      phoneNumber,
-      updatedAt: serverTimestamp(),
-    });
-    console.log("Phone number updated successfully");
-  } catch (error) {
-    console.error("Error updating phone number:", error);
-    throw error;
-  }
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+        await updateDoc(userRef, {
+            phoneNumber,
+            updatedAt: serverTimestamp(),
+        });
+        console.log("Phone number updated successfully");
+    } catch (error) {
+        console.error("Error updating phone number:", error);
+        throw error;
+    }
 };
 
 /**
@@ -264,17 +278,17 @@ export const updateUserPhoneNumber = async (uid, phoneNumber) => {
  * @returns {Promise<void>}
  */
 export const updateUserProfile = async (uid, updates) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    await updateDoc(userRef, {
-      ...updates,
-      updatedAt: serverTimestamp(),
-    });
-    console.log("User profile updated successfully");
-  } catch (error) {
-    console.error("Error updating user profile:", error);
-    throw error;
-  }
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+        await updateDoc(userRef, {
+            ...updates,
+            updatedAt: serverTimestamp(),
+        });
+        console.log("User profile updated successfully");
+    } catch (error) {
+        console.error("Error updating user profile:", error);
+        throw error;
+    }
 };
 
 /**
@@ -282,13 +296,13 @@ export const updateUserProfile = async (uid, updates) => {
  * @returns {Promise<void>}
  */
 export const logOut = async () => {
-  try {
-    await signOut(auth);
-    console.log("User signed out successfully");
-  } catch (error) {
-    console.error("Error signing out:", error);
-    throw error;
-  }
+    try {
+        await signOut(auth);
+        console.log("User signed out successfully");
+    } catch (error) {
+        console.error("Error signing out:", error);
+        throw error;
+    }
 };
 
 /**
@@ -297,20 +311,20 @@ export const logOut = async () => {
  * @returns {Promise<void>}
  */
 export const resetPassword = async (email) => {
-  try {
-    await sendPasswordResetEmail(auth, email);
-    console.log("Password reset email sent");
-  } catch (error) {
-    console.error("Error sending password reset email:", error);
-    
-    if (error.code === "auth/user-not-found") {
-      throw new Error("No user found with this email");
-    } else if (error.code === "auth/invalid-email") {
-      throw new Error("Invalid email address");
+    try {
+        await sendPasswordResetEmail(auth, email);
+        console.log("Password reset email sent");
+    } catch (error) {
+        console.error("Error sending password reset email:", error);
+
+        if (error.code === "auth/user-not-found") {
+            throw new Error("No user found with this email");
+        } else if (error.code === "auth/invalid-email") {
+            throw new Error("Invalid email address");
+        }
+
+        throw error;
     }
-    
-    throw error;
-  }
 };
 
 /**
@@ -318,7 +332,7 @@ export const resetPassword = async (email) => {
  * @returns {Object|null} - Current user or null
  */
 export const getCurrentUser = () => {
-  return auth.currentUser;
+    return auth.currentUser;
 };
 
 /**
@@ -327,13 +341,13 @@ export const getCurrentUser = () => {
  * @returns {Promise<boolean>}
  */
 export const checkIsAdmin = async (uid) => {
-  try {
-    const userData = await getUserDocument(uid);
-    return userData?.isAdmin || false;
-  } catch (error) {
-    console.error("Error checking admin status:", error);
-    return false;
-  }
+    try {
+        const userData = await getUserDocument(uid);
+        return userData?.isAdmin || false;
+    } catch (error) {
+        console.error("Error checking admin status:", error);
+        return false;
+    }
 };
 
 /**
@@ -342,30 +356,30 @@ export const checkIsAdmin = async (uid) => {
  * @returns {Function} - Unsubscribe function
  */
 export const onAuthChange = (callback) => {
-  return onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      // User is signed in
-      const userData = await getUserDocument(user.uid);
-      
-      // Check if user is delisted
-      if (userData && userData.isListed === false) {
-        await signOut(auth);
-        callback(null);
-        return;
-      }
-      
-      callback({
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName,
-        photoURL: user.photoURL,
-        ...userData,
-      });
-    } else {
-      // User is signed out
-      callback(null);
-    }
-  });
+    return onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            // User is signed in
+            const userData = await getUserDocument(user.uid);
+
+            // Check if user is delisted
+            if (userData && userData.isListed === false) {
+                await signOut(auth);
+                callback(null);
+                return;
+            }
+
+            callback({
+                uid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL,
+                ...userData,
+            });
+        } else {
+            // User is signed out
+            callback(null);
+        }
+    });
 };
 
 // ========== ADMIN FUNCTIONS ==========
@@ -376,38 +390,36 @@ export const onAuthChange = (callback) => {
  * @returns {Promise<Array>} - Array of users
  */
 export const getAllUsers = async (options = {}) => {
-  try {
-    const { 
-      isListed = null,
-      isAdmin = null 
-    } = options;
-    
-    let q = collection(db, USERS_COLLECTION);
-    const constraints = [];
-    
-    // Add filters
-    if (isListed !== null) constraints.push(where("isListed", "==", isListed));
-    if (isAdmin !== null) constraints.push(where("isAdmin", "==", isAdmin));
-    
-    if (constraints.length > 0) {
-      q = query(q, ...constraints);
+    try {
+        const { isListed = null, isAdmin = null } = options;
+
+        let q = collection(db, USERS_COLLECTION);
+        const constraints = [];
+
+        // Add filters
+        if (isListed !== null)
+            constraints.push(where("isListed", "==", isListed));
+        if (isAdmin !== null) constraints.push(where("isAdmin", "==", isAdmin));
+
+        if (constraints.length > 0) {
+            q = query(q, ...constraints);
+        }
+
+        const querySnapshot = await getDocs(q);
+        const users = [];
+
+        querySnapshot.forEach((doc) => {
+            users.push({
+                uid: doc.id,
+                ...doc.data(),
+            });
+        });
+
+        return users;
+    } catch (error) {
+        console.error("Error getting users:", error);
+        throw error;
     }
-    
-    const querySnapshot = await getDocs(q);
-    const users = [];
-    
-    querySnapshot.forEach((doc) => {
-      users.push({
-        uid: doc.id,
-        ...doc.data(),
-      });
-    });
-    
-    return users;
-  } catch (error) {
-    console.error("Error getting users:", error);
-    throw error;
-  }
 };
 
 /**
@@ -415,7 +427,7 @@ export const getAllUsers = async (options = {}) => {
  * @returns {Promise<Array>}
  */
 export const getActiveUsers = async () => {
-  return getAllUsers({ isListed: true });
+    return getAllUsers({ isListed: true });
 };
 
 /**
@@ -423,7 +435,7 @@ export const getActiveUsers = async () => {
  * @returns {Promise<Array>}
  */
 export const getDeactivatedUsers = async () => {
-  return getAllUsers({ isListed: false });
+    return getAllUsers({ isListed: false });
 };
 
 /**
@@ -433,21 +445,21 @@ export const getDeactivatedUsers = async () => {
  * @returns {Promise<void>}
  */
 export const adminUpdateUser = async (uid, updates) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    
-    // Prevent updating certain fields
-    const { uid: _, createdAt, ...allowedUpdates } = updates;
-    
-    await updateDoc(userRef, {
-      ...allowedUpdates,
-      updatedAt: serverTimestamp(),
-    });
-    console.log("User updated by admin successfully");
-  } catch (error) {
-    console.error("Error updating user by admin:", error);
-    throw error;
-  }
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+
+        // Prevent updating certain fields
+        const { uid: _, createdAt, ...allowedUpdates } = updates;
+
+        await updateDoc(userRef, {
+            ...allowedUpdates,
+            updatedAt: serverTimestamp(),
+        });
+        console.log("User updated by admin successfully");
+    } catch (error) {
+        console.error("Error updating user by admin:", error);
+        throw error;
+    }
 };
 
 /**
@@ -456,17 +468,17 @@ export const adminUpdateUser = async (uid, updates) => {
  * @returns {Promise<void>}
  */
 export const deactivateUser = async (uid) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    await updateDoc(userRef, {
-      isListed: false,
-      updatedAt: serverTimestamp(),
-    });
-    console.log("User deactivated successfully");
-  } catch (error) {
-    console.error("Error deactivating user:", error);
-    throw error;
-  }
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+        await updateDoc(userRef, {
+            isListed: false,
+            updatedAt: serverTimestamp(),
+        });
+        console.log("User deactivated successfully");
+    } catch (error) {
+        console.error("Error deactivating user:", error);
+        throw error;
+    }
 };
 
 /**
@@ -475,17 +487,17 @@ export const deactivateUser = async (uid) => {
  * @returns {Promise<void>}
  */
 export const reactivateUser = async (uid) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    await updateDoc(userRef, {
-      isListed: true,
-      updatedAt: serverTimestamp(),
-    });
-    console.log("User reactivated successfully");
-  } catch (error) {
-    console.error("Error reactivating user:", error);
-    throw error;
-  }
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+        await updateDoc(userRef, {
+            isListed: true,
+            updatedAt: serverTimestamp(),
+        });
+        console.log("User reactivated successfully");
+    } catch (error) {
+        console.error("Error reactivating user:", error);
+        throw error;
+    }
 };
 
 /**
@@ -495,16 +507,14 @@ export const reactivateUser = async (uid) => {
  * @returns {Promise<void>}
  */
 export const permanentlyDeleteUser = async (uid) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    await deleteDoc(userRef);
-    console.log("User permanently deleted");
-    // Note: This does NOT delete the Firebase Auth account
-    // Auth accounts must be deleted separately via Firebase Admin SDK
-  } catch (error) {
-    console.error("Error permanently deleting user:", error);
-    throw error;
-  }
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+        await deleteDoc(userRef);
+        console.log("User permanently deleted");
+    } catch (error) {
+        console.error("Error permanently deleting user:", error);
+        throw error;
+    }
 };
 
 /**
@@ -514,18 +524,17 @@ export const permanentlyDeleteUser = async (uid) => {
  * @returns {Promise<void>}
  */
 export const setUserAdminStatus = async (uid, isAdmin) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, uid);
-    await updateDoc(userRef, {
-      isAdmin,
-      updatedAt: serverTimestamp(),
-    });
-    console.log(`User admin status set to ${isAdmin}`);
-  } catch (error) {
-    console.error("Error setting admin status:", error);
-    throw error;
-  }
+    try {
+        const userRef = doc(db, USERS_COLLECTION, uid);
+        await updateDoc(userRef, {
+            isAdmin,
+            updatedAt: serverTimestamp(),
+        });
+        console.log(`User admin status set to ${isAdmin}`);
+    } catch (error) {
+        console.error("Error setting admin status:", error);
+        throw error;
+    }
 };
 
-// Export auth instance for direct use if needed
 export { auth };

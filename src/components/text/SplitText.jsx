@@ -1,5 +1,3 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-empty */
 import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -27,7 +25,6 @@ const SplitText = ({
     const animationCompletedRef = useRef(false);
     const [fontsLoaded, setFontsLoaded] = useState(false);
 
-    // wait for fonts (important for line-splitting)
     useEffect(() => {
         document.fonts.ready.then(() => setFontsLoaded(true));
     }, []);

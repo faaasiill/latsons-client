@@ -25,23 +25,18 @@ export const Navbar = ({
     isFixed = false,
     accentColor = "#5227FF",
 
-    // these props are kept but overridden by auth logic
     home = true,
     about = true,
     contact = true,
     products = true,
     signup = true,
 }) => {
-    // -----------------------------------------
     // AUTH + ROUTE STATE
-    // -----------------------------------------
     const location = useLocation();
     const { user, logoutUser } = useAuth();
     const currentPath = location.pathname;
 
-    // -----------------------------------------
     // MENU ITEMS BUILDER
-    // -----------------------------------------
     const items = useMemo(() => {
         const arr = [];
 
@@ -65,7 +60,8 @@ export const Navbar = ({
                 onClick: logoutUser,
             });
         } else {
-            if (currentPath !== "/login") arr.push({ label: "Login", link: "/login" });
+            if (currentPath !== "/login")
+                arr.push({ label: "Login", link: "/login" });
             if (signup && currentPath !== "/signUp")
                 arr.push({ label: "Signup", link: "/signUp" });
         }
@@ -73,9 +69,7 @@ export const Navbar = ({
         return arr;
     }, [home, about, contact, products, signup, user, currentPath, logoutUser]);
 
-    // -----------------------------------------
     // STATES + REFS
-    // -----------------------------------------
     const [closing, setClosing] = useState(false);
     const [open, setOpen] = useState(false);
     const openRef = useRef(false);
@@ -102,9 +96,7 @@ export const Navbar = ({
 
     const busyRef = useRef(false);
 
-    // -----------------------------------------
     // AUTO-HIDE NAVBAR ON SCROLL
-    // -----------------------------------------
     const [isVisible, setIsVisible] = useState(true);
     const lastScrollY = useRef(0);
     const hideAfter = useRef(window.innerHeight);
@@ -137,9 +129,7 @@ export const Navbar = ({
         });
     }, [isVisible]);
 
-    // -----------------------------------------
     // MENU OPEN / CLOSE STATE HANDLING
-    // -----------------------------------------
     useEffect(() => {
         if (open) {
             const scrollY = window.scrollY;
@@ -160,9 +150,6 @@ export const Navbar = ({
         }
     }, [open]);
 
-    // -----------------------------------------
-    // INITIAL GSAP SETUP
-    // -----------------------------------------
     useLayoutEffect(() => {
         const ctx = gsap.context(() => {
             const panel = panelRef.current;
@@ -197,9 +184,7 @@ export const Navbar = ({
         return () => ctx.revert();
     }, [menuButtonColor, position]);
 
-    // -----------------------------------------
     // MENU TOGGLES
-    // -----------------------------------------
     const buildOpenTimeline = useCallback(() => {
         const panel = panelRef.current;
         const layers = preLayerElsRef.current;
@@ -371,9 +356,7 @@ export const Navbar = ({
         animateColor(next);
     }, [playOpen, playClose, animateIcon, animateColor]);
 
-    // -----------------------------------------
     // RENDER
-    // -----------------------------------------
     return (
         <div
             ref={containerRef}
@@ -392,7 +375,9 @@ export const Navbar = ({
                     (className ? className + " " : "") +
                     "staggered-menu-wrapper relative w-full"
                 }
-                style={accentColor ? { ["--sm-accent"]: accentColor } : undefined}
+                style={
+                    accentColor ? { ["--sm-accent"]: accentColor } : undefined
+                }
                 data-position={position}
                 data-open={open || undefined}
             >
@@ -433,7 +418,10 @@ export const Navbar = ({
                             </span>
                         </span>
 
-                        <span ref={iconRef} className="sm-icon w-[14px] h-[14px]">
+                        <span
+                            ref={iconRef}
+                            className="sm-icon w-[14px] h-[14px]"
+                        >
                             <span
                                 ref={plusHRef}
                                 className="sm-icon-line absolute w-full h-[2px] bg-current"
@@ -455,7 +443,10 @@ export const Navbar = ({
                     <div className="sm-panel-inner flex-1 mt-10 flex flex-col gap-5">
                         <ul className="sm-panel-list flex flex-col gap-2">
                             {items.map((it, idx) => (
-                                <li key={idx} className="sm-panel-itemWrap overflow-hidden">
+                                <li
+                                    key={idx}
+                                    className="sm-panel-itemWrap overflow-hidden"
+                                >
                                     <Link
                                         className="sm-panel-item text-black font-semibold text-[4rem] uppercase"
                                         to={it.onClick ? "#" : it.link}
@@ -464,7 +455,9 @@ export const Navbar = ({
                                             if (it.onClick) it.onClick();
                                         }}
                                     >
-                                        <span className="sm-panel-itemLabel">{it.label}</span>
+                                        <span className="sm-panel-itemLabel">
+                                            {it.label}
+                                        </span>
                                     </Link>
                                 </li>
                             ))}
@@ -476,9 +469,19 @@ export const Navbar = ({
                                     Socials
                                 </h3>
                                 <ul className="sm-socials-list flex gap-4 flex-wrap">
-                                    <li><a href="https://twitter.com">Twitter</a></li>
-                                    <li><a href="https://github.com">GitHub</a></li>
-                                    <li><a href="https://linkedin.com">LinkedIn</a></li>
+                                    <li>
+                                        <a href="https://twitter.com">
+                                            Twitter
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="https://github.com">GitHub</a>
+                                    </li>
+                                    <li>
+                                        <a href="https://linkedin.com">
+                                            LinkedIn
+                                        </a>
+                                    </li>
                                 </ul>
                             </div>
                         )}

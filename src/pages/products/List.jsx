@@ -20,7 +20,7 @@ const List = () => {
 
     const [selectedColor, setSelectedColor] = useState({});
 
-    const observerRef = useRef(null); // 👈 Infinite scroll trigger div
+    const observerRef = useRef(null);
     const { showAlert } = useAlert();
     const navigate = useNavigate();
 
@@ -39,16 +39,42 @@ const List = () => {
     }, []);
 
     // Color parsing
-    const resolveColor = useCallback((color) => {
-        if (!color) return "#999";
-        const value = color.trim().toLowerCase();
-        const hexRegex = /^#([0-9a-f]{3,8})$/i;
-        if (hexRegex.test(value)) return value;
+    const resolveColor = useCallback((input) => {
+        if (!input) return "#999";
 
-        const tmp = document.createElement("div");
-        tmp.style.color = value;
-        if (tmp.style.color) return value;
+        let color = String(input).trim().toLowerCase();
 
+        // Remove unwanted characters
+        color = color.replace(/['"]/g, "");
+
+        // Case 1: Hex with #
+        if (/^#([0-9a-f]{3,8})$/i.test(color)) {
+            return color;
+        }
+
+        // Case 2: Hex without #
+        if (/^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) {
+            return "#" + color;
+        }
+
+        // Case 3: 0x-prefixed hex
+        if (/^0x[0-9a-f]+$/i.test(color)) {
+            return "#" + color.slice(2);
+        }
+
+        // Case 4: rgb/rgba() formats
+        if (/^rgba?\(/.test(color)) {
+            return color; // browser can parse it
+        }
+
+        // Case 5: Try CSS named colors (like "crimson")
+        const testEl = document.createElement("div");
+        testEl.style.color = color;
+        if (testEl.style.color) {
+            return color;
+        }
+
+        // Fallback
         return "#999";
     }, []);
 
@@ -67,8 +93,6 @@ const List = () => {
                     limitCount: 8,
                     lastVisible: loadMore ? lastDoc : null,
                 });
-
-                console.log("rrrrrrrrr", result)
 
                 const fetched = result.products || [];
 
@@ -108,7 +132,7 @@ const List = () => {
                     fetchProducts(true);
                 }
             },
-            { rootMargin: "300px" } // load before reaching actual bottom
+            { rootMargin: "300px" }
         );
 
         observer.observe(observerRef.current);

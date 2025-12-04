@@ -48,9 +48,7 @@ const Footer = () => {
                     </span>
                 </h1>
 
-                <p>
-                    Experience the future of mobile accessories with Latsons.
-                </p>
+                <p>Experience the future of mobile accessories with Latsons.</p>
             </div>
 
             {/* SOCIAL ICONS */}
@@ -76,7 +74,7 @@ const Footer = () => {
                 </span>
             </div>
 
-            {/* COPYRIGHT — centered only on desktop */}
+            {/* COPYRIGHT */}
             <p className="text-amber-50 opacity-60 text-xs font-normal text-center pt-5 md:absolute md:bottom-4 md:left-1/2 md:-translate-x-1/2 md:pt-0">
                 ©2012 Latsons Originals | All rights reserved.
             </p>

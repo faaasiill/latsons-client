@@ -41,13 +41,11 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [isAdmin, setIsAdmin] = useState(false);
 
-    // Listen to auth state changes
     useEffect(() => {
         const unsubscribe = onAuthChange(async (user) => {
             setUser(user);
 
             if (user) {
-                // Check admin status
                 const adminStatus = await checkIsAdmin(user.uid);
                 setIsAdmin(adminStatus);
             } else {
