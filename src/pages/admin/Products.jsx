@@ -697,7 +697,7 @@ const ProductModal = ({
                         [optName]: value,
                     },
                     price: "",
-                    compareAt: "",
+                    colorName: "",
                     images: [],
                     stock: "",
                     sku: generateSKU({
@@ -719,7 +719,7 @@ const ProductModal = ({
             variantId: `variant-${Date.now()}`,
             attributes: {},
             price: 0,
-            compareAt: null,
+            colorName: "", // Changed from compareAt
             images: [],
             stock: 0,
             sku: generateSKU({
@@ -811,10 +811,7 @@ const ProductModal = ({
             variantId: v.variantId || `variant-${Date.now()}`,
             attributes: v.attributes || {},
             price: Number(v.price || 0),
-            compareAt:
-                v.compareAt === null || v.compareAt === ""
-                    ? null
-                    : Number(v.compareAt),
+            colorName: v.colorName || "", // Changed from compareAt
             images: v.images || [],
             stock: Number(v.stock || 0),
             sku:
@@ -848,11 +845,9 @@ const ProductModal = ({
         try {
             setSaving(true);
             if (product?.id) {
-                // Update existing product - use the original Firestore document ID
                 await updateProduct(product.id, payload);
                 showSuccess("Product updated");
             } else {
-                // Create new product - let Firestore generate the ID
                 await createProduct(payload);
                 showSuccess("Product created");
             }
@@ -1182,18 +1177,14 @@ const ProductModal = ({
                                                 className="px-3 py-2 bg-white/5 border border-white/10 rounded text-sm focus:outline-none"
                                             />
                                             <input
-                                                type="number"
-                                                placeholder="Compare At Price (optional)"
-                                                value={variant.compareAt ?? ""}
+                                                type="text"
+                                                placeholder="Color Name (optional)"
+                                                value={variant.colorName || ""}
                                                 onChange={(e) =>
                                                     updateVariant(
                                                         i,
-                                                        "compareAt",
+                                                        "colorName",
                                                         e.target.value
-                                                            ? Number(
-                                                                  e.target.value
-                                                              )
-                                                            : null
                                                     )
                                                 }
                                                 className="px-3 py-2 bg-white/5 border border-white/10 rounded text-sm focus:outline-none"
