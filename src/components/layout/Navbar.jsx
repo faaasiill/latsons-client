@@ -462,29 +462,6 @@ export const Navbar = ({
                                 </li>
                             ))}
                         </ul>
-
-                        {displaySocials && (
-                            <div className="sm-socials mt-auto pt-8">
-                                <h3 className="sm-socials-title text-[#5227FF] text-base">
-                                    Socials
-                                </h3>
-                                <ul className="sm-socials-list flex gap-4 flex-wrap">
-                                    <li>
-                                        <a href="https://twitter.com">
-                                            Twitter
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="https://github.com">GitHub</a>
-                                    </li>
-                                    <li>
-                                        <a href="https://linkedin.com">
-                                            LinkedIn
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        )}
                     </div>
                 </aside>
             </div>

@@ -54,23 +54,23 @@ const Footer = () => {
             {/* SOCIAL ICONS */}
             <div className="flex gap-5 justify-center md:justify-start pt-4">
                 <span className="filter drop-shadow-[0_0_10px_rgba(255,0,90,1)]">
-                    <Instagram className="text-rose-500 stroke-[1]" />
+                    <a href="https://www.instagram.com/latsons_originals"><Instagram className="text-rose-500 stroke-[1]" /></a>
                 </span>
 
                 <span className="filter drop-shadow-[0_0_10px_rgba(0,110,255,1)]">
-                    <Linkedin className="text-blue-500 stroke-[1]" />
+                    <a href="https://in.linkedin.com/in/latsons-originals-458b63371"><Linkedin className="text-blue-500 stroke-[1]" /></a>
                 </span>
 
                 <span className="filter drop-shadow-[0_0_10px_rgba(0,70,255,1)]">
-                    <Facebook className="text-blue-700 stroke-[1]" />
+                    <a href="https://www.facebook.com/share/17cRnSNJfz/?mibextid=wwXIfr"><Facebook className="text-blue-700 stroke-[1]" /></a>
                 </span>
 
-                <span className="filter drop-shadow-[0_0_10px_rgba(0,200,255,1)]">
-                    <Twitter className="text-blue-300 stroke-[1]" />
-                </span>
+                {/* <span className="filter drop-shadow-[0_0_10px_rgba(0,200,255,1)]">
+                    <a href=""><Twitter className="text-blue-300 stroke-[1]" /></a>
+                </span> */}
 
                 <span className="filter drop-shadow-[0_0_10px_rgba(0,255,120,1)]">
-                    <MessageCircle className="text-green-500 stroke-[1]" />
+                    <a href="https://wa.me/+917558005779"><MessageCircle className="text-green-500 stroke-[1]" /></a>
                 </span>
             </div>
 

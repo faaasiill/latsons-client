@@ -194,12 +194,24 @@ export default function ContactUsIphone() {
                 return (
                     <div className="space-y-5">
                         <Section title="Office Number">
-                            <Row icon={Phone} label="+91 8592 958005" />
+                            <Row
+                                icon={Phone}
+                                label="+91 8592 958005"
+                                href="tel:+918592958005"
+                            />
                         </Section>
 
                         <Section title="Phone Numbers">
-                            <Row icon={Phone} label="+91 75920 13024" />
-                            <Row icon={Phone} label="+91 75580 05779" />
+                            <Row
+                                icon={Phone}
+                                label="+91 75920 13024"
+                                href="tel:+917592013024"
+                            />
+                            <Row
+                                icon={Phone}
+                                label="+91 75580 05779"
+                                href="tel:+917558005779"
+                            />
                         </Section>
 
                         <Section title="WhatsApp">

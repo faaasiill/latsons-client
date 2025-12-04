@@ -25,6 +25,51 @@ import { useAlert } from "../../context/AlertContext";
 import Portal from "../../components/Portals/Portal";
 import Spinner from "../../components/common/Spinner";
 
+// ============ VALIDATION UTILITIES ============
+const validators = {
+    name: (value) => {
+        if (!value.trim()) return "Name is required";
+        if (value.trim().length < 3)
+            return "Name must be at least 3 characters";
+        if (!/^[a-zA-Z\s.]+$/.test(value))
+            return "Name can only contain letters and spaces";
+        return "";
+    },
+
+    phone: (value) => {
+        if (!value.trim()) return "Phone number is required";
+        const cleaned = value.replace(/\s+/g, "");
+        if (!/^[6-9]\d{9}$/.test(cleaned))
+            return "Enter a valid 10-digit Indian phone number";
+        return "";
+    },
+
+    city: (value) => {
+        if (!value.trim()) return "City is required";
+        if (value.trim().length < 3)
+            return "City name must be at least 3 characters";
+        if (!/^[a-zA-Z\s]+$/.test(value))
+            return "City can only contain letters";
+        return "";
+    },
+
+    pincode: (value) => {
+        if (!value.trim()) return "Pincode is required";
+        if (!/^[1-9][0-9]{5}$/.test(value))
+            return "Enter a valid 6-digit Indian pincode";
+        return "";
+    },
+
+    address: (value) => {
+        if (!value.trim()) return "Address is required";
+        if (value.trim().length < 10)
+            return "Address must be at least 10 characters";
+        if (value.trim().length > 200)
+            return "Address must not exceed 200 characters";
+        return "";
+    },
+};
+
 const ProductDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -56,6 +101,10 @@ const ProductDetails = () => {
         phone: "",
         qty: 1,
     });
+
+    // Form validation errors
+    const [formErrors, setFormErrors] = useState({});
+    const [reminderErrors, setReminderErrors] = useState({});
 
     // Helper function to format storage
     const formatStorage = (storage) => {
@@ -175,12 +224,49 @@ const ProductDetails = () => {
 
     const deferredRecommended = useDeferredValue(recommended);
 
-    // FORM HANDLERS
-    const handleForm = (e) =>
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+    // FORM HANDLERS WITH VALIDATION
+    const handleForm = (e) => {
+        const { name, value } = e.target;
+        setFormData({ ...formData, [name]: value });
 
-    const handleReminderForm = (e) =>
-        setReminderData({ ...reminderData, [e.target.name]: e.target.value });
+        // Clear error for this field when user starts typing
+        if (formErrors[name]) {
+            setFormErrors({ ...formErrors, [name]: "" });
+        }
+    };
+
+    const handleReminderForm = (e) => {
+        const { name, value } = e.target;
+        setReminderData({ ...reminderData, [name]: value });
+
+        // Clear error for this field
+        if (reminderErrors[name]) {
+            setReminderErrors({ ...reminderErrors, [name]: "" });
+        }
+    };
+
+    // Validate entire form
+    const validateForm = () => {
+        const errors = {};
+        Object.keys(formData).forEach((field) => {
+            const error = validators[field]?.(formData[field]);
+            if (error) errors[field] = error;
+        });
+        setFormErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
+
+    // Validate reminder form
+    const validateReminderForm = () => {
+        const errors = {};
+        const phoneError = validators.phone(reminderData.phone);
+        if (phoneError) errors.phone = phoneError;
+
+        if (reminderData.qty < 1) errors.qty = "Quantity must be at least 1";
+
+        setReminderErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
 
     // Converts user-given color into a valid CSS color
     const normalizeColor = (input) => {
@@ -226,16 +312,11 @@ const ProductDetails = () => {
         return "#999"; // neutral gray
     };
 
-    // CHECKOUT SUBMIT
+    // CHECKOUT SUBMIT WITH VALIDATION
     const handleCheckoutSubmit = async () => {
-        if (
-            !formData.name ||
-            !formData.phone ||
-            !formData.city ||
-            !formData.pincode ||
-            !formData.address
-        ) {
-            showError("Please fill all form fields");
+        // Validate form
+        if (!validateForm()) {
+            showError("Please fix all form errors");
             return;
         }
 
@@ -281,15 +362,17 @@ const ProductDetails = () => {
             console.log("Stock Update Failed:", err);
         }
 
-        // SEND MESSAGE
+        // SEND MESSAGE - FIXED FOR DIRECT REDIRECT
         if (!whatsappNumber) {
             showError("Sorry you cant purchase at this moment");
             return;
         }
+
         const msg = encodeURIComponent(
             `*New Order*\n\n` +
                 `Product: ${product.name}\n` +
-                `Color: ${colors[selectedColor]}\n` +
+                `Color: ${
+                    activeVariant?.colorName || colors[selectedColor]}\n` +
                 `Storage: ${formatStorage(storages[selectedStorage])}\n` +
                 `Quantity: ${quantity}\n` +
                 `Total: Rs${totalPrice.toLocaleString("en-IN")}\n\n` +
@@ -301,16 +384,24 @@ const ProductDetails = () => {
                 `Address: ${formData.address}`
         );
 
-        // Detect mobile and use appropriate URL scheme
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        const whatsappURL = isMobile
-            ? `whatsapp://send?phone=${whatsappNumber}&text=${msg}`
-            : `https://wa.me/${whatsappNumber}?text=${msg}`;
+        // Direct WhatsApp redirect - works on all devices
+        const cleanNumber = whatsappNumber.replace(/[^0-9]/g, "");
+        const whatsappURL = `https://wa.me/${cleanNumber}?text=${msg}`;
 
-        window.location.href = whatsappURL;
+        // Try direct location change first (better for mobile)
+        try {
+            window.location.href = whatsappURL;
+        } catch (e) {
+            // Fallback to window.open
+            window.open(whatsappURL, "_blank");
+        }
 
         showSuccess("Order saved successfully");
-        setShowCheckout(false);
+
+        // Small delay before closing modal to ensure redirect happens
+        setTimeout(() => {
+            setShowCheckout(false);
+        }, 500);
     };
 
     // OUT OF STOCK — AUTO OPEN REMINDER POPUP
@@ -320,10 +411,10 @@ const ProductDetails = () => {
         }
     }, [activeVariant, loading]);
 
-    // REMINDER SUBMIT
+    // REMINDER SUBMIT WITH VALIDATION
     const handleReminderSubmit = async () => {
-        if (!reminderData.phone) {
-            showError("Enter phone number");
+        if (!validateReminderForm()) {
+            showError("Please fix all form errors");
             return;
         }
 
@@ -345,16 +436,20 @@ const ProductDetails = () => {
                 `Qty Needed: ${reminderData.qty}`
         );
 
-        // Detect mobile and use appropriate URL scheme
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        const whatsappURL = isMobile
-            ? `whatsapp://send?phone=9207928793&text=${msg}`
-            : `https://wa.me/9207928793?text=${msg}`;
+        // Direct WhatsApp redirect for reminder
+        const whatsappURL = `https://wa.me/9207928793?text=${msg}`;
 
-        window.location.href = whatsappURL;
+        try {
+            window.location.href = whatsappURL;
+        } catch (e) {
+            window.open(whatsappURL, "_blank");
+        }
 
-        setShowReminder(false);
         showSuccess("You will be notified when available.");
+
+        setTimeout(() => {
+            setShowReminder(false);
+        }, 500);
     };
 
     // LOADING UI
@@ -584,8 +679,17 @@ const ProductDetails = () => {
                                                     name={f}
                                                     value={formData[f]}
                                                     onChange={handleForm}
-                                                    className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
+                                                    className={`px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border rounded-xl w-full mt-1 text-sm ${
+                                                        formErrors[f]
+                                                            ? "border-red-500"
+                                                            : "border-zinc-700"
+                                                    }`}
                                                 />
+                                                {formErrors[f] && (
+                                                    <p className="text-red-400 text-xs mt-1">
+                                                        {formErrors[f]}
+                                                    </p>
+                                                )}
                                             </div>
                                         )
                                     )}
@@ -599,8 +703,17 @@ const ProductDetails = () => {
                                             rows={3}
                                             value={formData.address}
                                             onChange={handleForm}
-                                            className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
+                                            className={`px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border rounded-xl w-full mt-1 text-sm ${
+                                                formErrors.address
+                                                    ? "border-red-500"
+                                                    : "border-zinc-700"
+                                            }`}
                                         />
+                                        {formErrors.address && (
+                                            <p className="text-red-400 text-xs mt-1">
+                                                {formErrors.address}
+                                            </p>
+                                        )}
                                     </div>
 
                                     <button
@@ -650,54 +763,18 @@ const ProductDetails = () => {
                                             name="phone"
                                             value={reminderData.phone}
                                             onChange={handleReminderForm}
-                                            className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
+                                            className={`px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border rounded-xl w-full mt-1 text-sm ${
+                                                reminderErrors.phone
+                                                    ? "border-red-500"
+                                                    : "border-zinc-700"
+                                            }`}
                                         />
+                                        {reminderErrors.phone && (
+                                            <p className="text-red-400 text-xs mt-1">
+                                                {reminderErrors.phone}
+                                            </p>
+                                        )}
                                     </div>
-
-                                    {/* ADDRESS ONLY IF NO SAVED ADDRESS */}
-                                    {!hasSavedAddress && (
-                                        <>
-                                            <div>
-                                                <label className="text-sm text-zinc-400">
-                                                    City
-                                                </label>
-                                                <input
-                                                    name="city"
-                                                    onChange={
-                                                        handleReminderForm
-                                                    }
-                                                    className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
-                                                />
-                                            </div>
-
-                                            <div>
-                                                <label className="text-sm text-zinc-400">
-                                                    Pincode
-                                                </label>
-                                                <input
-                                                    name="pincode"
-                                                    onChange={
-                                                        handleReminderForm
-                                                    }
-                                                    className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
-                                                />
-                                            </div>
-
-                                            <div>
-                                                <label className="text-sm text-zinc-400">
-                                                    Address
-                                                </label>
-                                                <textarea
-                                                    name="address"
-                                                    rows={3}
-                                                    onChange={
-                                                        handleReminderForm
-                                                    }
-                                                    className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
-                                                />
-                                            </div>
-                                        </>
-                                    )}
 
                                     <div>
                                         <label className="text-sm text-zinc-400">
@@ -709,8 +786,17 @@ const ProductDetails = () => {
                                             name="qty"
                                             value={reminderData.qty}
                                             onChange={handleReminderForm}
-                                            className="px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border border-zinc-700 rounded-xl w-full mt-1 text-sm"
+                                            className={`px-3 py-2.5 sm:px-4 sm:py-3 bg-zinc-800 border rounded-xl w-full mt-1 text-sm ${
+                                                reminderErrors.qty
+                                                    ? "border-red-500"
+                                                    : "border-zinc-700"
+                                            }`}
                                         />
+                                        {reminderErrors.qty && (
+                                            <p className="text-red-400 text-xs mt-1">
+                                                {reminderErrors.qty}
+                                            </p>
+                                        )}
                                     </div>
 
                                     <button
