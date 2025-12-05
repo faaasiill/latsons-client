@@ -1,5 +1,17 @@
 import React, { useEffect, useRef } from "react";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import {
+    Zap,
+    Smartphone,
+    CheckCircle,
+    DollarSign,
+    Clock,
+    Users,
+    MessageCircle,
+    Shield,
+    LocationEditIcon,
+    MapPin,
+} from "lucide-react";
 
 const AboutUs = () => {
     const containerRef = useRef(null);
@@ -12,127 +24,183 @@ const AboutUs = () => {
 
     const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
     const heroScale = useTransform(scrollYProgress, [0, 0.5], [1, 0.95]);
-    const heroY = useTransform(scrollYProgress, [0, 0.5], [0, -50]);
 
     return (
         <div
             ref={containerRef}
-            className=" text-white mt-20 overflow-hidden font-sans antialiased"
+            className="bg-black text-white overflow-hidden font-sans antialiased"
         >
             {/* Hero Section */}
             <motion.section
                 ref={heroRef}
-                className="h-screen flex items-center justify-center px-4 relative"
-                style={{ opacity: heroOpacity, scale: heroScale, y: heroY }}
+                className="h-screen flex items-center justify-center px-4 relative overflow-hidden"
+                style={{ opacity: heroOpacity, scale: heroScale }}
             >
-                {/* Background wrapper with rounded corners */}
-                <div
-                    className="
-            absolute inset-0 
-            bg-cover bg-center bg-no-repeat 
-            rounded-4xl 
-            overflow-hidden
-        "
-                    style={{
-                        backgroundImage:
-                            "url('https://res.cloudinary.com/dnpx4tpeo/image/upload/v1764869199/all_stickers__f7fxuv1ppze6_large_2x_-_Edited_emrfyy.png')",
-                    }}
-                />
-
-                {/* Overlay for better readability (optional — adjust as needed) */}
-                <div className="absolute inset-0  rounded-4xl" />
-
-                {/* CONTENT — make everything relative so it's above background */}
-                <div className="relative max-w-5xl mx-auto text-center">
+                <div className="relative max-w-6xl mx-auto text-center z-10">
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
-                            duration: 0.8,
+                            duration: 1,
                             ease: [0.6, 0.05, 0.01, 0.9],
                         }}
-                        className="mb-6"
                     >
-                        <h1 className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tighter mb-4 bg-white p-5 rounded-full px-10 text-red-500 ">
-                            LATSONS ORIGINALS
-                        </h1>
-                        <div className="h-px w-20 bg-black mx-auto my-8 opacity-60" />
+                        <motion.h1
+                            className="text-white font-bold tracking-tighter text-7xl md:text-9xl lg:text-[180px] mb-4 leading-none"
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{
+                                duration: 1.2,
+                                ease: [0.6, 0.05, 0.01, 0.9],
+                            }}
+                        >
+                            LATSONS
+                        </motion.h1>
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3, duration: 1 }}
+                        >
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 font-light tracking-tight text-5xl md:text-7xl lg:text-8xl">
+                                ORIGINALS
+                            </span>
+                        </motion.div>
+
+                        <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.6, duration: 1 }}
+                            className="text-gray-600 text-xl md:text-2xl lg:text-3xl mt-12 font-light tracking-wide"
+                        >
+                            Premium made accessible
+                        </motion.p>
                     </motion.div>
                 </div>
 
                 {/* Scroll Indicator */}
                 <motion.div
                     initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.4 }}
-                    transition={{ delay: 1.2, duration: 1 }}
-                    className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+                    animate={{ opacity: 0.6 }}
+                    transition={{ delay: 1.5, duration: 1 }}
+                    className="absolute bottom-12 left-1/2 transform -translate-x-1/2 z-10"
                 >
                     <motion.div
-                        animate={{ y: [0, 8, 0] }}
+                        animate={{ y: [0, 12, 0] }}
                         transition={{
                             repeat: Infinity,
-                            duration: 2,
+                            duration: 2.5,
                             ease: "easeInOut",
                         }}
-                        className="w-5 h-8 border border-black rounded-full flex justify-center pt-1.5"
+                        className="w-6 h-10 border-2 border-white/40 rounded-full flex justify-center pt-2"
                     >
-                        <div className="w-1 h-2 bg-black rounded-full" />
+                        <motion.div
+                            className="w-1.5 h-3 bg-white rounded-full"
+                            animate={{ opacity: [1, 0.3, 1] }}
+                            transition={{
+                                repeat: Infinity,
+                                duration: 2.5,
+                                ease: "easeInOut",
+                            }}
+                        />
                     </motion.div>
                 </motion.div>
             </motion.section>
 
             {/* Story Section */}
-            <ParallaxSection>
-                <div className="max-w-4xl mx-auto px-4 py-32">
-                    <FadeInWhenVisible>
-                        <h2 className="text-sm md:text-base font-medium tracking-tight text-gray-500 mb-4">
-                            Our Story
-                        </h2>
-                        <p className="text-lg md:text-xl text-gray-400 leading-relaxed mb-6 tracking-tight">
-                            LATSONS ORIGINALS didn't start as a big business —
-                            it began in 2010 as a small local store in Wayanad
-                            with one simple belief:
-                        </p>
-                    </FadeInWhenVisible>
-                    <FadeInWhenVisible delay={0.2}>
-                        <p className="text-2xl md:text-4xl lg:text-5xl font-semibold mb-8 text-white tracking-tight leading-tight">
-                            People deserve premium products without paying
-                            premium prices.
-                        </p>
-                    </FadeInWhenVisible>
-                    <FadeInWhenVisible delay={0.3}>
-                        <p className="text-lg md:text-xl text-gray-400 leading-relaxed tracking-tight mb-6">
-                            Over the years, with trust, hard work, and loyal
-                            customers, that small store has grown into one of
-                            Kerala's leading wholesale and retail suppliers of
-                            Original Mobile Accessories and Certified Premium
-                            used iPhones.
-                        </p>
-                        <p className="text-lg md:text-xl text-gray-400 leading-relaxed tracking-tight">
-                            Today, we proudly operate from{" "}
-                            <span className="text-white font-medium">
-                                Malappuram
-                            </span>{" "}
-                            and have expanded with branches in{" "}
-                            <span className="text-white font-medium">
-                                Calicut, Wayanad, Ernakulam, and even Dubai
-                            </span>
-                            .
-                        </p>
-                    </FadeInWhenVisible>
-                </div>
-            </ParallaxSection>
-
-            {/* Locations Grid */}
-            <section className="py-32 px-4">
+            <section className="py-40 px-4 relative">
                 <div className="max-w-6xl mx-auto">
                     <FadeInWhenVisible>
-                        <h2 className="text-3xl md:text-5xl lg:text-6xl font-semibold text-center mb-20 tracking-tight">
-                            Expanding Across Kerala & Beyond
+                        <h2 className="text-6xl md:text-7xl lg:text-8xl font-bold text-center mb-24 tracking-tighter leading-none">
+                            It started with
+                            <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+                                one belief.
+                            </span>
                         </h2>
                     </FadeInWhenVisible>
 
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
+                    <FadeInWhenVisible delay={0.2}>
+                        <motion.div
+                            className="border border-white/10 p-16 md:p-20 rounded-3xl relative overflow-hidden group cursor-pointer"
+                            whileHover={{
+                                borderColor: "rgba(255, 255, 255, 0.3)",
+                                scale: 1.01,
+                            }}
+                            transition={{ duration: 0.4 }}
+                        >
+                            <div className="relative z-10">
+                                <motion.p
+                                    className="text-4xl md:text-5xl lg:text-6xl font-semibold text-white mb-12 leading-tight tracking-tight"
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.6 }}
+                                >
+                                    People deserve premium products without
+                                    paying premium prices.
+                                </motion.p>
+                                <motion.div
+                                    className="h-px w-full bg-white/10 my-12"
+                                    initial={{ scaleX: 0 }}
+                                    whileInView={{ scaleX: 1 }}
+                                    transition={{ duration: 0.8, delay: 0.3 }}
+                                />
+                                <motion.p
+                                    className="text-2xl md:text-3xl text-gray-400 leading-relaxed font-light"
+                                    initial={{ opacity: 0 }}
+                                    whileInView={{ opacity: 1 }}
+                                    transition={{ duration: 0.6, delay: 0.4 }}
+                                >
+                                    From a small shop in Wayanad in 2010 to
+                                    Kerala's leading supplier of original mobile
+                                    accessories and certified used iPhones.
+                                </motion.p>
+                            </div>
+                        </motion.div>
+                    </FadeInWhenVisible>
+                </div>
+            </section>
+
+            {/* Stats Section */}
+            <section className="py-32 px-4">
+                <div className="max-w-6xl mx-auto">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <StatCard
+                            number="15"
+                            suffix=""
+                            label="Years of Excellence"
+                            delay={0}
+                        />
+                        <StatCard
+                            number="5"
+                            suffix=""
+                            label="Major Cities"
+                            delay={0.1}
+                        />
+                        <StatCard
+                            number="1000"
+                            suffix="+"
+                            label="Happy Customers"
+                            delay={0.2}
+                        />
+                    </div>
+                </div>
+            </section>
+
+            {/* Locations Grid */}
+            <section className="py-32 px-4 relative overflow-hidden">
+                <div className="max-w-7xl mx-auto relative z-10">
+                    <FadeInWhenVisible>
+                        <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-center mb-20 tracking-tighter">
+                            Coast to coast.
+                            <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+                                Kerala to Dubai.
+                            </span>
+                        </h2>
+                    </FadeInWhenVisible>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
                         {[
                             "Malappuram",
                             "Calicut",
@@ -151,159 +219,243 @@ const AboutUs = () => {
             </section>
 
             {/* What We Do */}
-            <ParallaxSection>
-                <div className="max-w-4xl mx-auto px-4 py-32">
+            <section className="py-40 px-4 relative overflow-hidden">
+                <div className="max-w-6xl mx-auto">
                     <FadeInWhenVisible>
-                        <h2 className="text-sm md:text-base font-medium tracking-tight text-gray-500 mb-8">
-                            What We Do
+                        <h2 className="text-6xl md:text-7xl font-bold text-center mb-24 tracking-tighter">
+                            Everything you need.
+                            <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+                                All in one place.
+                            </span>
                         </h2>
-                        <p className="text-lg md:text-xl text-gray-400 leading-relaxed mb-6 tracking-tight">
-                            We bring together leading global brands such as{" "}
-                            <span className="text-white font-medium">
-                                Apple, Samsung, Realme, Vivo, Oppo, Xiaomi,
-                                Nothing, OnePlus
-                            </span>
-                            , and many more under one roof.
-                        </p>
-                        <p className="text-lg md:text-xl text-gray-400 leading-relaxed mb-12 tracking-tight">
-                            Whether you're a{" "}
-                            <span className="text-white font-medium">
-                                retail shop, reseller, or an individual buyer
-                            </span>
-                            , you'll always find genuine products, steady
-                            stocks, and reliable service with us.
-                        </p>
                     </FadeInWhenVisible>
-                    <div className="grid md:grid-cols-2 gap-6">
-                        <FeatureCard
+
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <ProductCard
                             title="Original Accessories"
-                            description="100% authentic mobile accessories from all major brands. We stock original wall adapters, real charging cables (Type-C, USB-A, Lightning), and branded original charger sets for every device."
+                            description="100% authentic mobile accessories from Apple, Samsung, Realme, Vivo, Oppo, Xiaomi, Nothing, OnePlus, and more. Original chargers, cables, and adapters you can trust."
+                            icon={Zap}
+                            delay={0}
+                        />
+                        <ProductCard
+                            title="Premium Used iPhones"
+                            description="Carefully inspected, certified iPhones. Every device passes rigorous IMEI checks, battery health tests, and complete functionality verification."
+                            icon={Smartphone}
                             delay={0.1}
                         />
-                        <FeatureCard
-                            title="Premium Used iPhones"
-                            description="High-quality used iPhones, carefully checked and handpicked. Every device undergoes IMEI authenticity checks, battery health tests, and complete functionality verification for the best performance and value."
-                            delay={0.2}
-                        />
                     </div>
+
+                    {/* Brands Showcase */}
+                    <FadeInWhenVisible delay={0.3}>
+                        <motion.div
+                            className="mt-20 p-12 border border-white/10 rounded-3xl"
+                            whileHover={{
+                                borderColor: "rgba(255, 255, 255, 0.3)",
+                            }}
+                        >
+                            <p className="text-center text-gray-500 mb-8 text-lg uppercase tracking-wider">
+                                Authorized dealer for
+                            </p>
+                            <div className="flex flex-wrap justify-center gap-8 items-center">
+                                {[
+                                    "Apple",
+                                    "Samsung",
+                                    "Realme",
+                                    "Vivo",
+                                    "Oppo",
+                                    "Xiaomi",
+                                    "Nothing",
+                                    "OnePlus",
+                                ].map((brand, i) => (
+                                    <motion.div
+                                        key={brand}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: i * 0.1 }}
+                                        whileHover={{ scale: 1.1, y: -5 }}
+                                        className="text-2xl font-semibold text-gray-600 hover:text-white transition-colors cursor-pointer"
+                                    >
+                                        {brand}
+                                    </motion.div>
+                                ))}
+                            </div>
+                        </motion.div>
+                    </FadeInWhenVisible>
                 </div>
-            </ParallaxSection>
+            </section>
 
             {/* Trust Section */}
-            <section className="py-32 px-4">
-                <div className="max-w-4xl mx-auto text-center">
+            <section className="py-40 px-4 relative overflow-hidden">
+                <div className="max-w-5xl mx-auto text-center relative z-10">
                     <FadeInWhenVisible>
-                        <h2 className="text-4xl md:text-6xl lg:text-7xl font-semibold mb-4 tracking-tight">
-                            Why People Trust Us
+                        <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-8 tracking-tighter">
+                            Why people trust us
                         </h2>
-                        <p className="text-base md:text-lg text-gray-400 mt-6 mb-4 tracking-tight">
-                            15 Years of Excellence
-                        </p>
-                        <div className="h-px w-16 bg-gray-700 mx-auto my-12" />
-                    </FadeInWhenVisible>
-
-                    <FadeInWhenVisible delay={0.1}>
-                        <p className="text-lg md:text-xl text-gray-400 mb-16 tracking-tight leading-relaxed">
-                            For 15 years, thousands of customers across Kerala
-                            have relied on us because we offer:
+                        <p className="text-xl md:text-2xl text-gray-500 mb-20 font-light">
+                            15 years of delivering excellence
                         </p>
                     </FadeInWhenVisible>
 
-                    <div className="grid md:grid-cols-2 gap-4 mt-16 text-left">
+                    <div className="grid md:grid-cols-3 gap-6 mt-20">
                         {[
-                            "Original & branded products only",
-                            "Wholesale and retail pricing that's unmatched in Kerala",
-                            "Fast & reliable delivery",
-                            "A large and growing client network",
-                            "Friendly, human-first service",
-                            "6-month warranty on all products",
+                            {
+                                title: "Authentic",
+                                desc: "100% original products only",
+                                icon: CheckCircle,
+                            },
+                            {
+                                title: "Affordable",
+                                desc: "Unmatched pricing in Kerala",
+                                icon: DollarSign,
+                            },
+                            {
+                                title: "Reliable",
+                                desc: "Fast delivery, every time",
+                                icon: Clock,
+                            },
+                            {
+                                title: "Trusted",
+                                desc: "Thousands of happy customers",
+                                icon: Users,
+                            },
+                            {
+                                title: "Friendly",
+                                desc: "Human-first service",
+                                icon: MessageCircle,
+                            },
+                            {
+                                title: "Protected",
+                                desc: "6-month warranty included",
+                                icon: Shield,
+                            },
                         ].map((item, index) => (
-                            <li className="list-none text-center bg-gray-900/80 font-normal border border-gray-800 p-3 rounded-3xl" key={index} index={index}> {item}</li>
+                            <TrustCard
+                                key={index}
+                                title={item.title}
+                                desc={item.desc}
+                                icon={item.icon}
+                                index={index}
+                            />
                         ))}
                     </div>
 
-                    <FadeInWhenVisible delay={0.6}>
-                        <p className="text-base md:text-lg text-gray-400 mt-12 tracking-tight italic">
-                            Trust is something we work for every day — and
-                            that's what keeps us growing.
-                        </p>
+                    <FadeInWhenVisible delay={0.8}>
+                        <motion.div
+                            className="mt-20 p-8 border border-white/10 rounded-3xl"
+                            whileHover={{
+                                scale: 1.01,
+                                borderColor: "rgba(255, 255, 255, 0.3)",
+                            }}
+                        >
+                            <p className="text-xl md:text-2xl text-gray-400 italic font-light">
+                                "Trust is something we work for every day — and
+                                that's what keeps us growing."
+                            </p>
+                        </motion.div>
                     </FadeInWhenVisible>
                 </div>
             </section>
 
             {/* Mission */}
-            <ParallaxSection>
-                <div className="max-w-4xl mx-auto px-4 py-32">
+            <section className="py-40 px-4 relative overflow-hidden">
+                <div className="max-w-5xl mx-auto text-center relative z-10">
                     <FadeInWhenVisible>
-                        <h2 className="text-sm md:text-base font-medium tracking-tight text-gray-500 mb-8">
+                        <p className="text-sm md:text-base text-gray-600 uppercase tracking-widest mb-8">
                             Our Mission
-                        </h2>
-                        <p className="text-2xl md:text-4xl lg:text-5xl font-semibold text-white leading-tight tracking-tight mb-6">
-                            To make premium accessories and used iPhones
-                            accessible to everyone in Kerala.
                         </p>
-                    </FadeInWhenVisible>
-                    <FadeInWhenVisible delay={0.2}>
-                        <p className="text-lg md:text-xl text-gray-400 tracking-tight">
-                            Quality shouldn't be expensive — and we're here to
-                            prove that.
+                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight tracking-tight mb-12">
+                            To make premium accessories and used iPhones
+                            accessible to{" "}
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+                                everyone in Kerala.
+                            </span>
+                        </h2>
+                        <p className="text-2xl md:text-3xl text-gray-500 font-light">
+                            Quality shouldn't be expensive.
                         </p>
                     </FadeInWhenVisible>
                 </div>
-            </ParallaxSection>
+            </section>
 
             {/* Footer CTA */}
-            <section className="py-40 px-4 text-center">
-                <FadeInWhenVisible>
-                    <h2 className="text-3xl md:text-5xl font-semibold mb-6 tracking-tight">
-                        Looking Ahead
-                    </h2>
-                    <p className="text-base md:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed tracking-tight mb-8">
-                        From a small shop to a statewide supplier, our journey
-                        is still just beginning. We're committed to bringing
-                        better products, better service, and better value to
-                        every customer who chooses us.
-                    </p>
-                    <div className="h-px w-20 bg-gray-700 mx-auto my-12" />
-                    <p className="text-lg md:text-xl text-white font-medium tracking-tight">
-                        LATSONS ORIGINALS — Premium made accessible.
-                    </p>
-                </FadeInWhenVisible>
+            <section className="py-40 px-4 text-center relative overflow-hidden border-t border-white/10">
+                <div className="relative z-10">
+                    <FadeInWhenVisible>
+                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 tracking-tight">
+                            This is just the{" "}
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+                                beginning
+                            </span>
+                        </h2>
+                        <p className="text-xl md:text-2xl text-gray-500 max-w-3xl mx-auto leading-relaxed font-light mb-12">
+                            From a small shop to a statewide supplier. We're
+                            committed to bringing better products, better
+                            service, and better value.
+                        </p>
+                    </FadeInWhenVisible>
+
+                    <FadeInWhenVisible delay={0.2}>
+                        <div className="inline-flex flex-col items-center gap-8">
+                            <div className="h-px w-32 bg-white/20" />
+                            <div className="text-3xl md:text-4xl font-bold tracking-tight">
+                                LATSONS ORIGINALS
+                            </div>
+                            <p className="text-gray-600 text-lg">
+                                Premium made accessible
+                            </p>
+                        </div>
+                    </FadeInWhenVisible>
+                </div>
             </section>
         </div>
     );
 };
 
-// Parallax Section Component
-const ParallaxSection = ({ children }) => {
-    const ref = useRef(null);
-    const { scrollYProgress } = useScroll({
-        target: ref,
-        offset: ["start end", "end start"],
-    });
-
-    const y = useTransform(scrollYProgress, [0, 1], [50, -50]);
-
-    return (
-        <motion.div ref={ref} style={{ y }}>
-            {children}
-        </motion.div>
-    );
-};
-
-// Fade In When Visible Component
-const FadeInWhenVisible = ({ children, delay = 0 }) => {
+// Stat Card Component
+const StatCard = ({ number, suffix = "", label, delay }) => {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-100px" });
+    const [count, setCount] = React.useState(0);
+
+    React.useEffect(() => {
+        if (isInView) {
+            const target = parseInt(number);
+            const duration = 2000;
+            const steps = 60;
+            const increment = target / steps;
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    setCount(target);
+                    clearInterval(timer);
+                } else {
+                    setCount(Math.floor(current));
+                }
+            }, duration / steps);
+
+            return () => clearInterval(timer);
+        }
+    }, [isInView, number]);
 
     return (
         <motion.div
             ref={ref}
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 50 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay, ease: [0.6, 0.05, 0.01, 0.9] }}
+            whileHover={{ y: -12, scale: 1.02 }}
+            className="group text-center p-12 border border-white/10 rounded-2xl hover:border-white/30 transition-all duration-300 cursor-pointer relative overflow-hidden"
         >
-            {children}
+            <div className="relative z-10">
+                <h3 className="text-6xl md:text-7xl font-bold text-white mb-4">
+                    {count}
+                    {suffix}
+                </h3>
+                <p className="text-xl text-gray-500 font-light">{label}</p>
+            </div>
         </motion.div>
     );
 };
@@ -316,68 +468,126 @@ const LocationCard = ({ location, index }) => {
     return (
         <motion.div
             ref={ref}
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            initial={{ opacity: 0, scale: 0.8, y: 50 }}
+            animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
             transition={{
-                duration: 0.6,
-                delay: index * 0.08,
+                duration: 0.8,
+                delay: index * 0.1,
                 ease: [0.6, 0.05, 0.01, 0.9],
             }}
-            whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
-            className="bg-zinc-900 bg-opacity-50 backdrop-blur-sm p-6 md:p-8 rounded-2xl text-center cursor-pointer border border-zinc-800 hover:border-zinc-700 transition-colors duration-300"
+            whileHover={{ scale: 1.05, y: -12, transition: { duration: 0.3 } }}
+            className="group relative overflow-hidden cursor-pointer"
         >
-            <h3 className="text-base md:text-lg font-medium tracking-tight">
-                {location}
-            </h3>
+            <div className="relative p-12 md:p-16 rounded-3xl hover:border-white/30 transition-all duration-500 h-full flex items-center justify-center">
+                <h3 className="text-2xl md:text-2xl font-medium flex tracking-tighter text-center">
+                    <MapPin className="mt-1.5" /> {location}
+                </h3>
+            </div>
         </motion.div>
     );
 };
 
-// Feature Card Component
-const FeatureCard = ({ title, description, delay }) => {
+// Product Card Component
+const ProductCard = ({ title, description, icon: Icon, delay }) => {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-100px" });
+    const [isHovered, setIsHovered] = React.useState(false);
+
+    return (
+        <motion.div
+            ref={ref}
+            initial={{ opacity: 0, y: 50 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, delay, ease: [0.6, 0.05, 0.01, 0.9] }}
+            whileHover={{ y: -12, scale: 1.01, transition: { duration: 0.3 } }}
+            onHoverStart={() => setIsHovered(true)}
+            onHoverEnd={() => setIsHovered(false)}
+            className="group relative overflow-hidden cursor-pointer"
+        >
+            <div className="relative border border-white/10 p-12 md:p-16 rounded-3xl hover:border-white/30 transition-all duration-500 h-full">
+                <motion.div
+                    animate={{
+                        scale: isHovered ? 1.1 : 1,
+                        rotate: isHovered ? 5 : 0,
+                    }}
+                    transition={{ duration: 0.3 }}
+                    className="mb-6"
+                >
+                    <Icon size={48} strokeWidth={1.5} className="text-white" />
+                </motion.div>
+                <h3 className="text-3xl md:text-4xl font-bold mb-6 tracking-tight">
+                    {title}
+                </h3>
+                <p className="text-lg md:text-xl text-gray-400 leading-relaxed font-light">
+                    {description}
+                </p>
+
+                <motion.div
+                    className="mt-8 inline-flex items-center gap-2 text-white font-medium"
+                    animate={{ x: isHovered ? 5 : 0 }}
+                    transition={{ duration: 0.3 }}
+                >
+                    Learn more <span>→</span>
+                </motion.div>
+            </div>
+        </motion.div>
+    );
+};
+
+// Trust Card Component
+const TrustCard = ({ title, desc, icon: Icon, index }) => {
+    const ref = useRef(null);
+    const isInView = useInView(ref, { once: true, margin: "-50px" });
+    const [isHovered, setIsHovered] = React.useState(false);
 
     return (
         <motion.div
             ref={ref}
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay, ease: [0.6, 0.05, 0.01, 0.9] }}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="bg-zinc-900 bg-opacity-40 backdrop-blur-sm p-8 rounded-3xl border border-zinc-800 hover:border-zinc-700 transition-all duration-300"
-        >
-            <h3 className="text-xl md:text-2xl font-semibold mb-4 tracking-tight">
-                {title}
-            </h3>
-            <p className="text-sm md:text-base text-gray-400 leading-relaxed tracking-tight">
-                {description}
-            </p>
-        </motion.div>
-    );
-};
-
-// Trust Item Component
-const TrustItem = ({ text, index }) => {
-    const ref = useRef(null);
-    const isInView = useInView(ref, { once: true, margin: "-50px" });
-
-    return (
-        <motion.div
-            ref={ref}
-            initial={{ opacity: 0, x: -20 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{
                 duration: 0.6,
                 delay: index * 0.1,
                 ease: [0.6, 0.05, 0.01, 0.9],
             }}
-            className="flex items-start gap-4 bg-zinc-900 bg-opacity-30 backdrop-blur-sm p-5 rounded-2xl border border-zinc-800"
+            whileHover={{ y: -8, scale: 1.02 }}
+            onHoverStart={() => setIsHovered(true)}
+            onHoverEnd={() => setIsHovered(false)}
+            className="group border border-white/10 p-8 rounded-3xl hover:border-white/30 transition-all duration-300 cursor-pointer relative overflow-hidden"
         >
-            <div className="w-1.5 h-1.5 bg-white rounded-full flex-shrink-0 mt-2" />
-            <p className="text-sm md:text-base text-gray-300 tracking-tight">
-                {text}
-            </p>
+            <div className="relative z-10">
+                <motion.div
+                    animate={{
+                        scale: isHovered ? 1.15 : 1,
+                        rotate: isHovered ? 5 : 0,
+                    }}
+                    transition={{ duration: 0.3 }}
+                    className="mb-4"
+                >
+                    <Icon size={32} strokeWidth={1.5} className="text-white" />
+                </motion.div>
+                <h4 className="text-2xl font-bold mb-3 tracking-tight">
+                    {title}
+                </h4>
+                <p className="text-gray-500 font-light">{desc}</p>
+            </div>
+        </motion.div>
+    );
+};
+
+// Fade In When Visible Component
+const FadeInWhenVisible = ({ children, delay = 0 }) => {
+    const ref = useRef(null);
+    const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+    return (
+        <motion.div
+            ref={ref}
+            initial={{ opacity: 0, y: 40 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 1, delay, ease: [0.6, 0.05, 0.01, 0.9] }}
+        >
+            {children}
         </motion.div>
     );
 };
