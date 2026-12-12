@@ -88,7 +88,7 @@ const InfiniteLogo = () => {
                     }}
                 >
                     <h1 className="text-white pb-15 text-center text-2xl font-normal tracking-tight">
-                        Brands We Trust
+                        Designed for Every Connection.
                     </h1>
                     <motion.div
                         className="flex w-max"

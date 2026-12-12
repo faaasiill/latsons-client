@@ -106,13 +106,10 @@ const ProductDetails = () => {
     const [formErrors, setFormErrors] = useState({});
     const [reminderErrors, setReminderErrors] = useState({});
 
-    // Helper function to format storage
-    const formatStorage = (storage) => {
-        const numStorage = parseFloat(storage);
-        if (numStorage < 10) {
-            return `${storage}TB`;
-        }
-        return `${storage}GB`;
+    // Helper function to format variant option values safely
+    const formatOptionValue = (val) => {
+        if (val === undefined || val === null) return "";
+        return String(val).trim();
     };
 
     // LOAD PRODUCT + ADDRESS AUTO-FILL
@@ -172,6 +169,25 @@ const ProductDetails = () => {
     const features = useMemo(() => {
         if (!product?.keyFeatures?.[0]) return [];
         return product.keyFeatures[0].split(",").map((f) => f.trim());
+    }, [product]);
+
+    const specifications = useMemo(() => {
+        if (!product?.specifications) return [];
+        if (Array.isArray(product.specifications)) {
+            return product.specifications.filter(Boolean);
+        }
+        if (typeof product.specifications === "string") {
+            return product.specifications
+                .split("\n")
+                .map((s) => s.trim())
+                .filter(Boolean);
+        }
+        if (typeof product.specifications === "object") {
+            return Object.entries(product.specifications).map(
+                ([k, v]) => `${k}: ${v}`
+            );
+        }
+        return [];
     }, [product]);
 
     const colors = useMemo(
@@ -373,7 +389,7 @@ const ProductDetails = () => {
                 `Product: ${product.name}\n` +
                 `Color: ${
                     activeVariant?.colorName || colors[selectedColor]}\n` +
-                `Storage: ${formatStorage(storages[selectedStorage])}\n` +
+                `Option: ${formatOptionValue(storages[selectedStorage])}\n` +
                 `Quantity: ${quantity}\n` +
                 `Total: Rs${totalPrice.toLocaleString("en-IN")}\n\n` +
                 `*Customer*\n` +
@@ -430,7 +446,7 @@ const ProductDetails = () => {
             `*Stock Alert Request*\n\n` +
                 `Phone: ${reminderData.phone}\n` +
                 `Product: ${product.name}\n` +
-                `Variant: ${colors[selectedColor]} ${formatStorage(
+                `Variant: ${colors[selectedColor]} ${formatOptionValue(
                     storages[selectedStorage]
                 )}\n` +
                 `Qty Needed: ${reminderData.qty}`
@@ -510,12 +526,32 @@ const ProductDetails = () => {
 
                 {/* PRODUCT INFO */}
                 <div className="space-y-6">
-                    <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">
-                        {product.name}
-                    </h1>
+                    <div>
+                        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">
+                            {product.name}
+                        </h1>
+                        {product.modelNumber && (
+                            <p className="text-sm text-zinc-400 mt-1">
+                                Model: {product.modelNumber}
+                            </p>
+                        )}
+                    </div>
 
-                    <div className="text-3xl sm:text-4xl font-bold">
-                        ₹{totalPrice.toLocaleString("en-IN")}
+                    <div className="flex items-center gap-4">
+                        <div className="text-3xl sm:text-4xl font-bold">
+                            ₹{totalPrice.toLocaleString("en-IN")}
+                        </div>
+                        <span
+                            className={`text-xs px-3 py-1 rounded-full ${
+                                activeVariant?.stock > 0
+                                    ? "bg-emerald-500/15 text-emerald-400"
+                                    : "bg-zinc-800 text-zinc-400"
+                            }`}
+                        >
+                            {activeVariant?.stock > 0
+                                ? "In Stock"
+                                : "Out of Stock"}
+                        </span>
                     </div>
 
                     <p className="text-zinc-400 leading-relaxed">
@@ -560,27 +596,30 @@ const ProductDetails = () => {
                         </div>
                     </div>
 
-                    {/* STORAGE */}
-                    <div>
-                        <div className="text-sm text-zinc-400 mb-3">
-                            Storage {formatStorage(storages[selectedStorage])}
+                    {/* VARIANT OPTION */}
+                    {storages.length > 0 && (
+                        <div>
+                            <div className="text-sm text-zinc-400 mb-3">
+                                Variant:{" "}
+                                {formatOptionValue(storages[selectedStorage])}
+                            </div>
+                            <div className="flex gap-3 flex-wrap">
+                                {storages.map((s, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => setSelectedStorage(i)}
+                                        className={`px-5 py-2.5 rounded-full border ${
+                                            selectedStorage === i
+                                                ? "border-white bg-white text-black"
+                                                : "border-zinc-700 text-white"
+                                        }`}
+                                    >
+                                        {formatOptionValue(s)}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
-                        <div className="flex gap-3 flex-wrap">
-                            {storages.map((s, i) => (
-                                <button
-                                    key={i}
-                                    onClick={() => setSelectedStorage(i)}
-                                    className={`px-5 py-2.5 rounded-full border ${
-                                        selectedStorage === i
-                                            ? "border-white bg-white text-black"
-                                            : "border-zinc-700 text-white"
-                                    }`}
-                                >
-                                    {formatStorage(s)}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                    )}
 
                     {/* QUANTITY */}
                     <div>
@@ -608,21 +647,61 @@ const ProductDetails = () => {
                         </div>
                     </div>
 
-                    {/* BUY NOW */}
-                    {activeVariant.stock > 0 ? (
-                        <button
-                            onClick={() => setShowCheckout(true)}
-                            className="w-full py-4 bg-white text-black rounded-full font-semibold text-lg"
-                        >
-                            Buy Now
-                        </button>
+                    {/* BUY NOW / ENQUIRY */}
+                    {activeVariant?.stock > 0 ? (
+                        <div className="space-y-3">
+                            <button
+                                onClick={() => setShowCheckout(true)}
+                                className="w-full py-4 bg-white text-black rounded-full font-semibold text-lg"
+                            >
+                                Buy Now
+                            </button>
+                            {whatsappNumber && (
+                                <a
+                                    href={`https://wa.me/${whatsappNumber.replace(
+                                        /[^0-9]/g,
+                                        ""
+                                    )}?text=${encodeURIComponent(
+                                        `Hi Latsons Originals, I have an enquiry about ${product.name}${
+                                            product.modelNumber
+                                                ? ` (Model: ${product.modelNumber})`
+                                                : ""
+                                        }.`
+                                    )}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block w-full py-3.5 text-center bg-zinc-900 hover:bg-zinc-800 text-white rounded-full font-medium text-sm border border-zinc-700 transition-colors"
+                                >
+                                    Enquire on WhatsApp
+                                </a>
+                            )}
+                        </div>
                     ) : (
                         <button
                             onClick={() => setShowReminder(true)}
                             className="w-full py-4 bg-zinc-800 text-white rounded-full font-semibold text-lg border border-zinc-700"
                         >
-                            Out of Stock — Notify Me
+                            Out of Stock — Enquire / Notify Me
                         </button>
+                    )}
+
+                    {/* TECHNICAL SPECIFICATIONS */}
+                    {specifications.length > 0 && (
+                        <div className="pt-8 border-t border-zinc-800">
+                            <h3 className="text-xl font-semibold mb-4">
+                                Technical Specifications
+                            </h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {specifications.map((spec, i) => (
+                                    <div
+                                        key={i}
+                                        className="p-4 bg-zinc-900 rounded-xl border border-zinc-800 text-sm text-zinc-300"
+                                    >
+                                        {spec}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     )}
 
                     {/* KEY FEATURES (APPLE STYLE BOXES) */}

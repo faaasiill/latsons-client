@@ -17,9 +17,10 @@ const Terms = () => {
       {/* 1 */}
       <h2 className="text-xl font-semibold mt-8">1. About Latsons</h2>
       <p className="mt-2">
-        Latsons is an online store that provides mobile phones, accessories,
-        and related electronic products. All references to “we”, “us”, or “our”
-        in these Terms refer to Latsons.
+        Latsons Originals is an online store that provides mobile charging
+        accessories, adapters, cables, and related electronic accessories. All
+        references to “we”, “us”, or “our” in these Terms refer to Latsons
+        Originals.
       </p>
 
       {/* 2 */}

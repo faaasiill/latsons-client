@@ -119,11 +119,11 @@ const Testimonials = () => {
                     className="flex flex-col items-center justify-center max-w-[540px] mx-auto"
                 >
                     <h2 className="text-3xl sm:text-4xl md:text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tighter mt-5 text-white">
-                        What our users say
+                        What Our Customers Say
                     </h2>
 
-                    <p className="text-center mt-5 max-w-[20ch] opacity-75 text-gray-400">
-                        See what our customers have to say about us.
+                    <p className="text-center mt-5 max-w-[24ch] opacity-75 text-gray-400">
+                        Discover what our customers think about Latsons Originals.
                     </p>
                 </motion.div>
 

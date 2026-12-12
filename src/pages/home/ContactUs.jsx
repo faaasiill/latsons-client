@@ -152,23 +152,27 @@ export default function ContactUsIphone() {
             case "email":
                 return (
                     <div className="space-y-5">
-                        <Section title="Primary Email">
+                        <Section title="Product & Dealer Enquiries">
                             <Row
                                 icon={Mail}
-                                label="latsonsoriginal@gmail.com"
+                                label="Product Enquiries"
+                                value="latsonsoriginal@gmail.com"
+                                href="mailto:latsonsoriginal@gmail.com"
                             />
                         </Section>
 
-                        <Section title="Support & Sales">
+                        <Section title="Support & Bulk Orders">
                             <Row
                                 icon={Mail}
-                                label="Support"
+                                label="Customer Support & Product Info"
                                 value="support@latsons.com"
+                                href="mailto:support@latsons.com"
                             />
                             <Row
                                 icon={Mail}
-                                label="Sales"
+                                label="Bulk Orders & Dealer Enquiries"
                                 value="sales@latsons.com"
+                                href="mailto:sales@latsons.com"
                             />
                         </Section>
 
@@ -193,7 +197,7 @@ export default function ContactUsIphone() {
             case "phone":
                 return (
                     <div className="space-y-5">
-                        <Section title="Office Number">
+                        <Section title="Dealer & Bulk Enquiries">
                             <Row
                                 icon={Phone}
                                 label="+91 8592 958005"
@@ -201,7 +205,7 @@ export default function ContactUsIphone() {
                             />
                         </Section>
 
-                        <Section title="Phone Numbers">
+                        <Section title="Customer Support & Product Info">
                             <Row
                                 icon={Phone}
                                 label="+91 75920 13024"
@@ -210,19 +214,20 @@ export default function ContactUsIphone() {
                             <Row
                                 icon={Phone}
                                 label="+91 75580 05779"
+                                value="Kozhikode Customer Care"
                                 href="tel:+917558005779"
                             />
                         </Section>
 
-                        <Section title="WhatsApp">
+                        <Section title="WhatsApp Enquiries">
                             <Row
                                 icon={MessageCircle}
-                                label="Message on WhatsApp"
+                                label="Product & Bulk Orders on WhatsApp"
                                 href="https://wa.me/+917558005779"
                             />
                         </Section>
 
-                        <Section title="Availability">
+                        <Section title="Support Hours">
                             <Row
                                 icon={Clock}
                                 label="Mon–Sat"
@@ -236,8 +241,12 @@ export default function ContactUsIphone() {
             case "office":
                 return (
                     <div className="space-y-5">
-                        <Section title="Office">
-                            <Row icon={Building2} label="Latsons Originals" />
+                        <Section title="Brand & Office">
+                            <Row
+                                icon={Building2}
+                                label="Latsons Originals"
+                                value="Product Information & Bulk Enquiries"
+                            />
                         </Section>
 
                         <Section title="Address">

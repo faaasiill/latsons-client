@@ -10,8 +10,13 @@ import { getAllProductsA } from "../../firebase/productService";
 import { useAlert } from "../../context/AlertContext";
 import { useNavigate } from "react-router-dom";
 
+const CATEGORIES = [
+    { id: "charging-adapters", label: "Charging Adapters" },
+    { id: "cables", label: "Cables" },
+];
+
 const List = () => {
-    const [activeTab, setActiveTab] = useState("mobiles");
+    const [activeTab, setActiveTab] = useState(CATEGORIES[0].id);
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
@@ -187,6 +192,23 @@ const List = () => {
         [selectedColor]
     );
 
+    const isInStock = useCallback(
+        (product) => {
+            const selected = selectedColor[product.id];
+            const variants = selected
+                ? product.variants?.filter((v) => {
+                      const colorKey = Object.keys(v.attributes || {})[0];
+                      return colorKey === selected;
+                  })
+                : product.variants;
+
+            return (variants || []).some(
+                (v) => v.active !== false && Number(v.stock || 0) > 0
+            );
+        },
+        [selectedColor]
+    );
+
     // Swipe
     const [touchStart, setTouchStart] = useState(null);
     const [touchEnd, setTouchEnd] = useState(null);
@@ -196,9 +218,14 @@ const List = () => {
     const handleTouchEnd = () => {
         if (!touchStart || !touchEnd) return;
         const dist = touchStart - touchEnd;
+        const idx = CATEGORIES.findIndex((c) => c.id === activeTab);
 
-        if (dist > 60 && activeTab === "mobiles") setActiveTab("accessories");
-        if (dist < -60 && activeTab === "accessories") setActiveTab("mobiles");
+        if (dist > 60 && idx < CATEGORIES.length - 1) {
+            setActiveTab(CATEGORIES[idx + 1].id);
+        }
+        if (dist < -60 && idx > 0) {
+            setActiveTab(CATEGORIES[idx - 1].id);
+        }
     };
 
     return (
@@ -216,22 +243,22 @@ const List = () => {
             >
                 <div className="max-w-7xl mx-auto px-4">
                     <div className="flex border-b border-zinc-800">
-                        {["mobiles", "accessories"].map((tab) => (
+                        {CATEGORIES.map((tab) => (
                             <button
-                                key={tab}
-                                onClick={() => setActiveTab(tab)}
-                                className="flex-1 py-3 relative capitalize"
+                                key={tab.id}
+                                onClick={() => setActiveTab(tab.id)}
+                                className="flex-1 py-3 relative"
                             >
                                 <span
                                     className={`text-sm font-medium ${
-                                        activeTab === tab
+                                        activeTab === tab.id
                                             ? "text-white"
                                             : "text-zinc-500"
                                     }`}
                                 >
-                                    {tab}
+                                    {tab.label}
                                 </span>
-                                {activeTab === tab && (
+                                {activeTab === tab.id && (
                                     <motion.div
                                         layoutId="activeTab"
                                         className="absolute bottom-0 left-0 right-0 h-0.5 bg-white"
@@ -265,7 +292,7 @@ const List = () => {
                             key={activeTab}
                             initial={{
                                 opacity: 0,
-                                x: activeTab === "mobiles" ? -20 : 20,
+                                x: 20,
                             }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.3 }}
@@ -273,6 +300,15 @@ const List = () => {
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                                 {products.map((product) => {
                                     const colors = extractColors(product);
+                                    const available = isInStock(product);
+                                    const specsPreview = Array.isArray(
+                                        product.specifications
+                                    )
+                                        ? product.specifications[0]
+                                        : typeof product.specifications ===
+                                          "string"
+                                        ? product.specifications.split("\n")[0]
+                                        : product.keyFeatures?.[0];
 
                                     return (
                                         <motion.div
@@ -287,60 +323,82 @@ const List = () => {
                                                     src={getDisplayImage(
                                                         product
                                                     )}
+                                                    alt={product.name}
                                                     className="w-full h-full object-cover"
                                                 />
                                             </div>
 
                                             <div className="p-5">
-                                                <h3 className="text-lg font-semibold mb-1 truncate">
-                                                    {product.name}
-                                                </h3>
-                                                <p className="text-zinc-400 text-sm mb-3">
-                                                    {activeTab === "mobiles"
-                                                        ? product.brand
-                                                        : product.category}
-                                                </p>
+                                                <div className="flex items-start justify-between gap-2 mb-1">
+                                                    <h3 className="text-lg font-semibold truncate">
+                                                        {product.name}
+                                                    </h3>
+                                                    <span
+                                                        className={`text-[11px] shrink-0 px-2 py-0.5 rounded-full ${
+                                                            available
+                                                                ? "bg-emerald-500/15 text-emerald-400"
+                                                                : "bg-zinc-800 text-zinc-400"
+                                                        }`}
+                                                    >
+                                                        {available
+                                                            ? "In Stock"
+                                                            : "Out of Stock"}
+                                                    </span>
+                                                </div>
 
-                                                {activeTab === "mobiles" &&
-                                                    colors.length > 0 && (
-                                                        <div className="flex gap-2 mb-4 h-6">
-                                                            {colors.map(
-                                                                (color) => (
-                                                                    <button
-                                                                        key={
+                                                {product.modelNumber && (
+                                                    <p className="text-zinc-500 text-xs mb-1 truncate">
+                                                        Model:{" "}
+                                                        {product.modelNumber}
+                                                    </p>
+                                                )}
+
+                                                {product.description && (
+                                                    <p className="text-zinc-400 text-xs mb-2 line-clamp-2">
+                                                        {product.description}
+                                                    </p>
+                                                )}
+
+                                                {specsPreview && (
+                                                    <p className="text-zinc-500 text-xs mb-3 truncate">
+                                                        {specsPreview}
+                                                    </p>
+                                                )}
+
+                                                {colors.length > 0 && (
+                                                    <div className="flex gap-2 mb-4 h-6">
+                                                        {colors.map((color) => (
+                                                            <button
+                                                                key={color}
+                                                                onClick={() =>
+                                                                    setSelectedColor(
+                                                                        (
+                                                                            prev
+                                                                        ) => ({
+                                                                            ...prev,
+                                                                            [product.id]:
+                                                                                color,
+                                                                        })
+                                                                    )
+                                                                }
+                                                                className={`w-5 h-5 rounded-full border ${
+                                                                    selectedColor[
+                                                                        product
+                                                                            .id
+                                                                    ] === color
+                                                                        ? "border-white scale-110"
+                                                                        : "border-zinc-700"
+                                                                } transition-transform`}
+                                                                style={{
+                                                                    backgroundColor:
+                                                                        resolveColor(
                                                                             color
-                                                                        }
-                                                                        onClick={() =>
-                                                                            setSelectedColor(
-                                                                                (
-                                                                                    prev
-                                                                                ) => ({
-                                                                                    ...prev,
-                                                                                    [product.id]:
-                                                                                        color,
-                                                                                })
-                                                                            )
-                                                                        }
-                                                                        className={`w-5 h-5 rounded-full border ${
-                                                                            selectedColor[
-                                                                                product
-                                                                                    .id
-                                                                            ] ===
-                                                                            color
-                                                                                ? "border-white scale-110"
-                                                                                : "border-zinc-700"
-                                                                        } transition-transform`}
-                                                                        style={{
-                                                                            backgroundColor:
-                                                                                resolveColor(
-                                                                                    color
-                                                                                ),
-                                                                        }}
-                                                                    />
-                                                                )
-                                                            )}
-                                                        </div>
-                                                    )}
+                                                                        ),
+                                                                }}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                )}
 
                                                 <div className="flex justify-between items-center">
                                                     <div>
@@ -362,7 +420,9 @@ const List = () => {
                                                         }
                                                         className="bg-blue-600 px-4 py-2 rounded-full text-sm"
                                                     >
-                                                        Buy
+                                                        {available
+                                                            ? "Buy Now"
+                                                            : "Enquire"}
                                                     </button>
                                                 </div>
                                             </div>

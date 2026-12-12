@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import SplitText from "../../components/text/SplitText";
 import StarButton from "../../components/button/StarBackground";
 
-import imgOne from "../../assets/1.svg";
 import logo from "../../assets/latsons_logo.svg";
 
 const Hero = () => {
@@ -34,33 +33,24 @@ const Hero = () => {
             />
 
             {/* HERO CONTENT */}
-            <div className="absolute inset-0 flex justify-center md:justify-start z-40 px-4 md:px-20 items-start pt-28 pb-[45vh] md:items-center md:pt-0 md:pb-0">
-                <div className="flex flex-col gap-8 md:max-w-[50vw] items-center md:items-start">
+            <div className="absolute inset-0 flex justify-center items-center z-40 px-4 md:px-20">
+                <div className="flex flex-col gap-8 max-w-4xl items-center text-center">
                     <SplitText
-                        text="Find Your Perfect iPhone. Premium Quality, Smarter Prices."
+                        text="Stay Connected, Charge Faster."
                         data-speed="1.2"
-                        className="text-gray-300 tracking-tighter text-3xl md:text-7xl font-extralight text-center md:text-left"
+                        className="text-gray-300 tracking-tighter text-3xl md:text-7xl font-extralight text-center"
                     />
+                    <p className="text-gray-400 text-base md:text-xl font-light tracking-tight text-center max-w-xl">
+                        Discover premium-quality charging adapters and cables designed to power your everyday devices.
+                    </p>
                     <Link to={"/products"}>
                         <StarButton
-                            text="Shop Now"
-                            className="w-[100px] h-10 mx-auto md:mx-0"
+                            text="Explore Products"
+                            className="w-[165px] h-10 mx-auto"
                         />
                     </Link>
                 </div>
             </div>
-
-            {/* FOREGROUND IMAGE */}
-            <img
-                src={imgOne}
-                alt="Hero section"
-                data-speed="0.8"
-                className="
-                    absolute left-0 w-full bottom-[-30px] h-[80%] scale-[1.9]
-                    md:inset-0 md:h-full md:object-cover md:scale-100 md:bottom-0 md:translate-x-[350px]
-                    z-30
-                "
-            />
 
             {/* BOTTOM SHADOW */}
             <div className="absolute bottom-0 left-0 w-full h-[250px] bg-gradient-to-t from-black/100 to-transparent z-50"></div>

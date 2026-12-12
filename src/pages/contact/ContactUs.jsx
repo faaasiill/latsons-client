@@ -54,7 +54,11 @@ const ContactUs = () => {
         {
             icon: <Phone className="w-5 h-5" />,
             title: "phone",
-            details: ["+91 8592-958005", "75920 13024", "+91 75580 05779"],
+            details: [
+                "+91 8592-958005",
+                "75920 13024",
+                "+91 75580 05779 (Kozhikode Customer Care)",
+            ],
             links: [
                 "tel:+918592958005",
                 "tel:+917592013024",

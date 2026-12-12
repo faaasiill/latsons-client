@@ -131,6 +131,7 @@ const Products = () => {
             result = result.filter(
                 (p) =>
                     (p.name || "").toLowerCase().includes(q) ||
+                    (p.modelNumber || "").toLowerCase().includes(q) ||
                     (p.brand || "").toLowerCase().includes(q) ||
                     (p.category || "").toLowerCase().includes(q) ||
                     (p.sku || "").toLowerCase().includes(q)
@@ -572,9 +573,10 @@ const ProductModal = ({
     const [formData, setFormData] = useState(() => ({
         id: product?.id || "",
         name: product?.name || "",
+        modelNumber: product?.modelNumber || "",
         description: product?.description || "",
         category: product?.category || "",
-        brand: product?.brand || "",
+        brand: product?.brand || "Latsons Originals",
         baseImages: product?.baseImages ? [...product.baseImages] : [],
         options: product?.options
             ? JSON.parse(JSON.stringify(product.options))
@@ -583,6 +585,11 @@ const ProductModal = ({
             ? JSON.parse(JSON.stringify(product.variants))
             : [],
         keyFeatures: product?.keyFeatures || [],
+        specifications: Array.isArray(product?.specifications)
+            ? product.specifications
+            : typeof product?.specifications === "string"
+            ? product.specifications.split("\n").filter(Boolean)
+            : [],
         condition: product?.condition || "new",
         country: product?.country || "IN",
         isListed: product?.isListed ?? true,
@@ -826,6 +833,7 @@ const ProductModal = ({
 
         const payload = {
             name: formData.name,
+            modelNumber: formData.modelNumber || "",
             description: formData.description || "",
             category: formData.category,
             brand: formData.brand,
@@ -836,6 +844,11 @@ const ProductModal = ({
                 ? formData.keyFeatures
                 : typeof formData.keyFeatures === "string"
                 ? formData.keyFeatures.split("\n").filter(Boolean)
+                : [],
+            specifications: Array.isArray(formData.specifications)
+                ? formData.specifications
+                : typeof formData.specifications === "string"
+                ? formData.specifications.split("\n").filter(Boolean)
                 : [],
             condition: formData.condition || "new",
             country: formData.country || "IN",
@@ -900,10 +913,25 @@ const ProductModal = ({
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="e.g., iPhone 14 Pro"
+                                    placeholder="e.g., Latsons 20W PD Fast Adapter"
                                     value={formData.name}
                                     onChange={(e) =>
                                         update("name", e.target.value)
+                                    }
+                                    className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-white/30"
+                                />
+                            </div>
+
+                            <div className="space-y-1">
+                                <label className="text-xs text-white/60 px-1">
+                                    Model Number
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g., LO-PD20-01"
+                                    value={formData.modelNumber}
+                                    onChange={(e) =>
+                                        update("modelNumber", e.target.value)
                                     }
                                     className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-white/30"
                                 />
@@ -915,7 +943,7 @@ const ProductModal = ({
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="e.g., Apple"
+                                    placeholder="e.g., Latsons Originals"
                                     value={formData.brand}
                                     onChange={(e) =>
                                         update("brand", e.target.value)
@@ -936,10 +964,27 @@ const ProductModal = ({
                                     className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-white/30"
                                 >
                                     <option value="">Select category</option>
-                                    <option value="mobiles">mobiles</option>
-                                    <option value="accessories">
-                                        accessories
+                                    <option value="charging-adapters">
+                                        Charging Adapters
                                     </option>
+                                    <option value="cables">Cables</option>
+                                    <option value="usb-a-to-type-c-cables">
+                                        USB-A to Type-C Cables
+                                    </option>
+                                    <option value="type-c-to-type-c-cables">
+                                        Type-C to Type-C Cables
+                                    </option>
+                                    <option value="fast-charging-cables">
+                                        Fast Charging Cables
+                                    </option>
+                                    <option value="other-mobile-accessories">
+                                        Other Mobile Accessories
+                                    </option>
+                                    {formData.category === "accessories" && (
+                                        <option value="accessories">
+                                            Accessories (Legacy)
+                                        </option>
+                                    )}
                                 </select>
                             </div>
 
@@ -955,10 +1000,6 @@ const ProductModal = ({
                                     className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-white/30"
                                 >
                                     <option value="new">New</option>
-                                    <option value="refurbished">
-                                        Refurbished
-                                    </option>
-                                    <option value="used">Used</option>
                                 </select>
                             </div>
                         </div>
@@ -1291,6 +1332,25 @@ const ProductModal = ({
                             onChange={(e) =>
                                 update(
                                     "keyFeatures",
+                                    e.target.value.split("\n").filter(Boolean)
+                                )
+                            }
+                            rows={4}
+                            className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none resize-none"
+                        />
+                    </div>
+
+                    {/* Technical Specifications */}
+                    <div className="space-y-4">
+                        <h3 className="text-sm font-medium text-white/80">
+                            technical specifications
+                        </h3>
+                        <textarea
+                            placeholder="Enter specifications (one per line, e.g., Connector: USB Type-C)"
+                            value={(formData.specifications || []).join("\n")}
+                            onChange={(e) =>
+                                update(
+                                    "specifications",
                                     e.target.value.split("\n").filter(Boolean)
                                 )
                             }

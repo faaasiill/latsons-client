@@ -1,5 +1,4 @@
 import "./Footer.css";
-import img from "../../assets/thanks.svg";
 import {
     Instagram,
     Linkedin,
@@ -40,15 +39,17 @@ const Footer = () => {
             ></div>
 
             {/* TEXT BLOCK */}
-            <div className="text-amber-50 text-center md:text-left tracking-tight leading-tight flex flex-col mx-auto md:mx-0 font-extralight mb-5 mt-10 md:mb-3 max-w-[250px]">
-                <h1 className="text-7xl md:text-[130px] font-bold tracking-tighter">
-                    Latsons
-                    <span className="text-2xl md:text-3xl pl-1 font-extralight">
+            <div className="text-amber-50 text-center md:text-left tracking-tight leading-tight flex flex-col mx-auto md:mx-0 font-extralight mb-5 mt-10 md:mb-3 max-w-[340px]">
+                <h1 className="text-5xl md:text-6xl font-bold tracking-tighter">
+                    Latsons Originals
+                    <span className="text-xl md:text-2xl pl-1 font-extralight">
                         ©
                     </span>
                 </h1>
 
-                <p>Experience the future of mobile accessories with Latsons.</p>
+                <p className="mt-2">
+                    Quality Charging Accessories. Reliable Everyday Connections.
+                </p>
             </div>
 
             {/* SOCIAL ICONS */}
@@ -78,13 +79,6 @@ const Footer = () => {
             <p className="text-amber-50 opacity-60 text-xs font-normal text-center pt-5 md:absolute md:bottom-4 md:left-1/2 md:-translate-x-1/2 md:pt-0">
                 ©2012 Latsons Originals | All rights reserved.
             </p>
-
-            {/* IMAGE */}
-            <img
-                src={img}
-                alt="iphone image"
-                className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-auto md:left-auto md:translate-x-0 md:right-0 md:w-auto md:h-full md:max-h-[500px] object-contain pointer-events-none select-none"
-            />
         </footer>
     );
 };

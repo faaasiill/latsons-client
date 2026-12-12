@@ -46,12 +46,72 @@ export const getAllProductsA = async (options = {}) => {
         if (category) {
             const normalized = category.toLowerCase();
 
-            const categoryList =
-                normalized === "mobiles"
-                    ? ["mobile", "mobiles"]
-                    : normalized === "accessories"
-                    ? ["accessory", "accessories"]
-                    : [normalized];
+            const categoryAliases = {
+                "charging-adapters": [
+                    "charging-adapters",
+                    "Charging Adapters",
+                    "charging adapters",
+                    "adapters",
+                    "adapter",
+                ],
+                cables: [
+                    "cables",
+                    "Cables",
+                    "usb-cables",
+                    "type-c-cables",
+                    "usb-a-to-type-c-cables",
+                    "type-c-to-type-c-cables",
+                    "fast-charging-cables",
+                    "USB Cables",
+                    "Type-C Cables",
+                    "Fast Charging Cables",
+                ],
+                "usb-cables": [
+                    "usb-cables",
+                    "USB Cables",
+                    "usb cables",
+                    "usb-a-to-type-c-cables",
+                    "USB-A to Type-C Cables",
+                    "usb-a to type-c cables",
+                ],
+                "usb-a-to-type-c-cables": [
+                    "usb-a-to-type-c-cables",
+                    "USB-A to Type-C Cables",
+                    "usb-a to type-c cables",
+                    "usb-cables",
+                    "USB Cables",
+                ],
+                "type-c-cables": [
+                    "type-c-cables",
+                    "Type-C Cables",
+                    "type-c cables",
+                    "type-c-to-type-c-cables",
+                    "Type-C to Type-C Cables",
+                    "type-c to type-c cables",
+                ],
+                "type-c-to-type-c-cables": [
+                    "type-c-to-type-c-cables",
+                    "Type-C to Type-C Cables",
+                    "type-c to type-c cables",
+                    "type-c-cables",
+                    "Type-C Cables",
+                ],
+                "fast-charging-cables": [
+                    "fast-charging-cables",
+                    "Fast Charging Cables",
+                    "fast charging cables",
+                ],
+                "other-mobile-accessories": [
+                    "other-mobile-accessories",
+                    "Other Mobile Accessories",
+                    "other mobile accessories",
+                    "accessories",
+                    "accessory",
+                ],
+                accessories: ["accessory", "accessories"],
+            };
+
+            const categoryList = categoryAliases[normalized] || [normalized];
 
             constraints.push(where("category", "in", categoryList));
         }

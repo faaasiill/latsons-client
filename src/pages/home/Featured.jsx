@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { getAllProducts } from "../../firebase/productService";
+import { getAllProductsA } from "../../firebase/productService";
 import { useNavigate } from "react-router-dom";
 import { useAlert } from "../../context/AlertContext";
 import Spinner from "../../components/common/Spinner";
@@ -12,13 +12,20 @@ const CARD_WIDTH = 344;
 const AUTO_SPEED = 0.05;
 const MOMENTUM_MULT = 300;
 
+const FEATURED_CATEGORIES = [
+    { id: "charging-adapters", label: "Charging Adapters" },
+    { id: "cables", label: "Cables" },
+];
+
 export default function Featured() {
     const [activeTab, setActiveTab] = useState(0);
-    const [mobilesData, setMobilesData] = useState([]);
-    const [accessoriesData, setAccessoriesData] = useState([]);
+    const [categoryData, setCategoryData] = useState({
+        "charging-adapters": [],
+        cables: [],
+    });
     const [loading, setLoading] = useState(true);
 
-    const tabs = ["Mobiles", "Accessories"];
+    const tabs = FEATURED_CATEGORIES.map((c) => c.label);
     const navigate = useNavigate();
     const { showWarning } = useAlert();
 
@@ -28,24 +35,25 @@ export default function Featured() {
             try {
                 setLoading(true);
 
-                const mobiles = await getAllProducts({
-                    category: "mobiles",
-                    isListed: true,
-                    limitCount: 10,
-                    orderByField: "createdAt",
-                    orderDirection: "desc",
-                });
+                const results = await Promise.all(
+                    FEATURED_CATEGORIES.map((cat) =>
+                        getAllProductsA({
+                            category: cat.id,
+                            isListed: true,
+                            limitCount: 10,
+                            orderByField: "createdAt",
+                            orderDirection: "desc",
+                        })
+                    )
+                );
 
-                const accessories = await getAllProducts({
-                    category: "accessories",
-                    isListed: true,
-                    limitCount: 10,
-                    orderByField: "createdAt",
-                    orderDirection: "desc",
+                const mapped = {};
+                FEATURED_CATEGORIES.forEach((cat, idx) => {
+                    mapped[cat.id] = transformProducts(
+                        results[idx]?.products || []
+                    );
                 });
-
-                setMobilesData(transformProducts(mobiles));
-                setAccessoriesData(transformProducts(accessories));
+                setCategoryData(mapped);
             } catch (err) {
                 console.log(err);
                 showWarning("Failed to load featured products.");
@@ -63,11 +71,14 @@ export default function Featured() {
         return products.map((product, index) => {
             const firstVariant = product.variants?.[0];
             const price = firstVariant?.price || 0;
-            const image = product.baseImages?.[0] || "";
+            const image =
+                product.baseImages?.[0] ||
+                firstVariant?.images?.[0] ||
+                "";
             const subtitle =
+                product.description?.substring(0, 80) ||
                 product.keyFeatures?.[0] ||
-                product.description?.substring(0, 50) ||
-                "Discover amazing features";
+                "";
 
             const accents = [
                 "from-blue-500 to-purple-600",
@@ -94,7 +105,8 @@ export default function Featured() {
         });
     };
 
-    const currentData = activeTab === 0 ? mobilesData : accessoriesData;
+    const currentCategoryId = FEATURED_CATEGORIES[activeTab]?.id;
+    const currentData = categoryData[currentCategoryId] || [];
     const tripleData =
         currentData.length > 0
             ? [...currentData, ...currentData, ...currentData]
@@ -144,9 +156,7 @@ export default function Featured() {
             gsap.ticker.remove(tick);
             gsap.killTweensOf(trackRef.current);
         };
-    }, [currentData.length]);
-
-    // DRAG
+    }, [currentData.length, activeTab]);
     useEffect(() => {
         const viewport = viewportRef.current;
         if (!viewport || currentData.length === 0) return;
@@ -232,7 +242,7 @@ export default function Featured() {
             viewport.removeEventListener("pointerup", onUp);
             viewport.removeEventListener("pointercancel", onUp);
         };
-    }, [currentData.length]);
+    }, [currentData.length, activeTab]);
 
     // TAB SWIPE
     const tabPointer = useRef({ dragging: false, startX: 0 });

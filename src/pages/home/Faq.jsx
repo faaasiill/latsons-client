@@ -58,51 +58,50 @@ const Faq = () => {
     const faqItems = [
         {
             id: "item-1",
-            question:
-                "Do you sell original Apple chargers and cables with your iPhones?",
-            answer: "Yes, Latsons Originals provides genuine Apple adapters and Lightning/Type-C cables with iPhones. These original accessories ensure safe charging performance and long-term battery health.",
+            question: "What products does Latsons Originals offer?",
+            answer: "Latsons Originals offers a dedicated range of mobile accessories, including fast charging adapters, USB-A to Type-C cables, Type-C to Type-C cables, fast charging cables, and everyday mobile accessories.",
         },
         {
             id: "item-2",
             question:
-                "What checks do you perform before selling a used iPhone?",
-            answer: "Every device goes through IMEI verification, battery health check, display and touch test, camera and audio tests, Wi-Fi and network checks, and Face ID/Touch ID verification. We also confirm originality of major components.",
+                "Are Latsons Originals products compatible with different smartphones?",
+            answer: "Yes. Our charging adapters and cables are designed for compatibility with a wide range of smartphones and USB-powered devices. Check individual product specifications or contact our support team to confirm compatibility with your specific device.",
         },
         {
             id: "item-3",
-            question: "Are the iPhones you sell new, used, or refurbished?",
-            answer: "Latsons Originals sells pre-owned iPhones that are fully tested and graded by condition. We clearly share the exact condition and storage variant before purchase.",
+            question: "What types of charging adapters are available?",
+            answer: "We offer charging adapters built for everyday and fast-charging requirements. Visit the Charging Adapters category on our Products page to view currently available models and specifications.",
         },
         {
             id: "item-4",
-            question: "Are your chargers safe to use with any power outlet?",
-            answer: "Yes. All our original chargers—Samsung, Vivo, Oppo, Realme, OnePlus, Nothing, and Apple—meet strict safety and power standards. They are designed for daily use and safe charging when used with proper wall sockets.",
+            question:
+                "What is the difference between USB-A to Type-C and Type-C to Type-C cables?",
+            answer: "A USB-A to Type-C cable connects a standard rectangular USB-A port—commonly found on traditional adapters, power banks, and laptops—to a USB Type-C device. A Type-C to Type-C cable features USB-C connectors on both ends and is used with Type-C adapters and compatible modern devices.",
         },
         {
             id: "item-5",
-            question:
-                "Why should I buy an original charger instead of a duplicate or local one?",
-            answer: "Original chargers include temperature control, proper insulation, fuses, and stable power delivery. Duplicate chargers often overheat, damage batteries, and lack essential safety components. Original chargers last longer and are significantly safer.",
+            question: "Do Latsons Originals cables support fast charging?",
+            answer: "We offer fast charging cables designed to support rapid power delivery when paired with a compatible fast charging adapter and smartphone. Specific charging capabilities are detailed on each product listing.",
         },
         {
             id: "item-6",
-            question: "Do you provide delivery for charger or iPhone orders?",
-            answer: "Yes, we provide safe packing and delivery through trusted couriers or transport services. Delivery timelines and charges are shared at order confirmation.",
+            question: "How can I choose the right charging adapter?",
+            answer: "Check the connector type and charging requirements recommended by your device manufacturer, then match them with a compatible adapter and cable. If you need assistance, share your device model with our support team and we will help guide you.",
         },
         {
             id: "item-7",
-            question: "Do you offer warranty on chargers and cables?",
-            answer: "Yes, all our original chargers and cables come with a 6-month warranty. This includes Apple, Samsung, Vivo, Oppo, Realme, OnePlus, and other branded products.",
+            question: "Do you offer bulk and wholesale orders?",
+            answer: "Yes, we welcome bulk orders and dealer enquiries for Latsons Originals products. Contact our sales team via phone, WhatsApp, or email at sales@latsons.com for bulk order enquiries.",
         },
         {
             id: "item-8",
-            question: "How do I choose the right charger for my phone?",
-            answer: "Always use a charger that matches your phone brand and wattage. For example, Samsung phones should use Samsung original chargers, Vivo with Vivo, Oppo with Oppo, and so on. If unsure, share your phone model and we’ll recommend the correct original charger.",
+            question: "How can I contact customer support?",
+            answer: "You can reach our customer support team Monday to Saturday, 10 AM – 7 PM, by calling +91 8592 958005, +91 75920 13024, or +91 75580 05779, messaging us on WhatsApp, or emailing support@latsons.com or latsonsoriginal@gmail.com.",
         },
         {
             id: "item-9",
-            question: "Do you sell both charging adapters and cables?",
-            answer: "Yes. We offer original adapters and cables including Type-C to Type-C, USB-A to Type-C, Lightning cables, and brand-specific fast-charging cables. You can buy adapters, cables, or full charging sets.",
+            question: "What warranty or replacement options are available?",
+            answer: "Warranty and replacement options depend on the specific product and purchase terms. Please review the product details or contact our customer support team for confirmation on coverage and replacement assistance.",
         },
     ];
 

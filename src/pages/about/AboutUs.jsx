@@ -1,16 +1,17 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { Link } from "react-router-dom";
 import {
     Zap,
+    Cable,
+    Plug,
     Smartphone,
     CheckCircle,
+    ShieldCheck,
+    Layers,
     DollarSign,
-    Clock,
-    Users,
     MessageCircle,
-    Shield,
-    LocationEditIcon,
-    MapPin,
+    Package,
 } from "lucide-react";
 
 const AboutUs = () => {
@@ -73,7 +74,7 @@ const AboutUs = () => {
                             transition={{ delay: 0.6, duration: 1 }}
                             className="text-gray-600 text-xl md:text-2xl lg:text-3xl mt-12 font-light tracking-wide"
                         >
-                            Premium made accessible
+                            Powering Everyday Connections
                         </motion.p>
                     </motion.div>
                 </div>
@@ -107,15 +108,18 @@ const AboutUs = () => {
                 </motion.div>
             </motion.section>
 
-            {/* Story Section */}
+            {/* Our Story Section */}
             <section className="py-40 px-4 relative">
                 <div className="max-w-6xl mx-auto">
                     <FadeInWhenVisible>
+                        <p className="text-center text-sm md:text-base text-gray-500 uppercase tracking-widest mb-6">
+                            Our Story
+                        </p>
                         <h2 className="text-6xl md:text-7xl lg:text-8xl font-bold text-center mb-24 tracking-tighter leading-none">
-                            It started with
+                            Built for
                             <br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-                                one belief.
+                                everyday power.
                             </span>
                         </h2>
                     </FadeInWhenVisible>
@@ -136,8 +140,9 @@ const AboutUs = () => {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.6 }}
                                 >
-                                    People deserve premium products without
-                                    paying premium prices.
+                                    Latsons Originals is our dedicated mobile
+                                    accessories brand built around reliable
+                                    everyday charging.
                                 </motion.p>
                                 <motion.div
                                     className="h-px w-full bg-white/10 my-12"
@@ -151,9 +156,11 @@ const AboutUs = () => {
                                     whileInView={{ opacity: 1 }}
                                     transition={{ duration: 0.6, delay: 0.4 }}
                                 >
-                                    From a small shop in Wayanad in 2010 to
-                                    Kerala's leading supplier of original mobile
-                                    accessories and certified used iPhones.
+                                    We focus on essential charging adapters, USB
+                                    cables, Type-C cables, and everyday mobile
+                                    accessories crafted to keep your devices
+                                    connected with dependable quality and fair
+                                    value.
                                 </motion.p>
                             </div>
                         </motion.div>
@@ -161,56 +168,95 @@ const AboutUs = () => {
                 </div>
             </section>
 
-            {/* Stats Section */}
-            <section className="py-32 px-4">
+            {/* What We Offer */}
+            <section className="py-40 px-4 relative overflow-hidden">
                 <div className="max-w-6xl mx-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <StatCard
-                            number="15"
-                            suffix=""
-                            label="Years of Excellence"
+                    <FadeInWhenVisible>
+                        <p className="text-center text-sm md:text-base text-gray-500 uppercase tracking-widest mb-6">
+                            What We Offer
+                        </p>
+                        <h2 className="text-6xl md:text-7xl font-bold text-center mb-24 tracking-tighter">
+                            Everything you need.
+                            <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+                                Powering every device.
+                            </span>
+                        </h2>
+                    </FadeInWhenVisible>
+
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <ProductCard
+                            title="Charging Adapters"
+                            description="Reliable wall and fast-charging adapters designed to deliver steady, dependable power for your daily devices."
+                            icon={Zap}
                             delay={0}
                         />
-                        <StatCard
-                            number="5"
-                            suffix=""
-                            label="Major Cities"
+                        <ProductCard
+                            title="USB Cables"
+                            description="Durable USB-A to Type-C cables built for everyday charging and smooth, consistent connectivity."
+                            icon={Cable}
                             delay={0.1}
                         />
-                        <StatCard
-                            number="1000"
-                            suffix="+"
-                            label="Happy Customers"
+                        <ProductCard
+                            title="Type-C Cables"
+                            description="High-performance Type-C to Type-C and fast-charging cables engineered for modern smartphones and adapters."
+                            icon={Plug}
                             delay={0.2}
+                        />
+                        <ProductCard
+                            title="Mobile Accessories"
+                            description="Practical everyday mobile accessories crafted under the Latsons Originals brand for lasting convenience."
+                            icon={Smartphone}
+                            delay={0.3}
                         />
                     </div>
                 </div>
             </section>
 
-            {/* Locations Grid */}
-            <section className="py-32 px-4 relative overflow-hidden">
-                <div className="max-w-7xl mx-auto relative z-10">
+            {/* Our Commitment */}
+            <section className="py-40 px-4 relative overflow-hidden">
+                <div className="max-w-5xl mx-auto text-center relative z-10">
                     <FadeInWhenVisible>
-                        <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-center mb-20 tracking-tighter">
-                            Coast to coast.
-                            <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-                                Kerala to Dubai.
-                            </span>
+                        <p className="text-sm md:text-base text-gray-500 uppercase tracking-widest mb-6">
+                            Our Commitment
+                        </p>
+                        <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-8 tracking-tighter">
+                            Built on quality and trust
                         </h2>
+                        <p className="text-xl md:text-2xl text-gray-500 mb-20 font-light">
+                            Every product is backed by our focus on everyday
+                            dependability
+                        </p>
                     </FadeInWhenVisible>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                    <div className="grid md:grid-cols-2 gap-6 mt-20">
                         {[
-                            "Malappuram",
-                            "Calicut",
-                            "Wayanad",
-                            "Ernakulam",
-                            "Dubai",
-                        ].map((location, index) => (
-                            <LocationCard
-                                key={location}
-                                location={location}
+                            {
+                                title: "Product Quality",
+                                desc: "Consistent build standards and carefully chosen materials for lasting daily use.",
+                                icon: CheckCircle,
+                            },
+                            {
+                                title: "Reliability",
+                                desc: "Dependable charging performance you can rely on at home, work, or on the move.",
+                                icon: ShieldCheck,
+                            },
+                            {
+                                title: "Compatibility",
+                                desc: "Designed to work smoothly across a wide range of smartphones and USB-powered devices.",
+                                icon: Cable,
+                            },
+                            {
+                                title: "Customer Satisfaction",
+                                desc: "Clear product guidance and responsive support from enquiry to delivery.",
+                                icon: MessageCircle,
+                            },
+                        ].map((item, index) => (
+                            <TrustCard
+                                key={index}
+                                title={item.title}
+                                desc={item.desc}
+                                icon={item.icon}
                                 index={index}
                             />
                         ))}
@@ -218,116 +264,39 @@ const AboutUs = () => {
                 </div>
             </section>
 
-            {/* What We Do */}
-            <section className="py-40 px-4 relative overflow-hidden">
-                <div className="max-w-6xl mx-auto">
-                    <FadeInWhenVisible>
-                        <h2 className="text-6xl md:text-7xl font-bold text-center mb-24 tracking-tighter">
-                            Everything you need.
-                            <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-                                All in one place.
-                            </span>
-                        </h2>
-                    </FadeInWhenVisible>
-
-                    <div className="grid md:grid-cols-2 gap-8">
-                        <ProductCard
-                            title="Original Accessories"
-                            description="100% authentic mobile accessories from Apple, Samsung, Realme, Vivo, Oppo, Xiaomi, Nothing, OnePlus, and more. Original chargers, cables, and adapters you can trust."
-                            icon={Zap}
-                            delay={0}
-                        />
-                        <ProductCard
-                            title="Premium Used iPhones"
-                            description="Carefully inspected, certified iPhones. Every device passes rigorous IMEI checks, battery health tests, and complete functionality verification."
-                            icon={Smartphone}
-                            delay={0.1}
-                        />
-                    </div>
-
-                    {/* Brands Showcase */}
-                    <FadeInWhenVisible delay={0.3}>
-                        <motion.div
-                            className="mt-20 p-12 border border-white/10 rounded-3xl"
-                            whileHover={{
-                                borderColor: "rgba(255, 255, 255, 0.3)",
-                            }}
-                        >
-                            <p className="text-center text-gray-500 mb-8 text-lg uppercase tracking-wider">
-                                Authorized dealer for
-                            </p>
-                            <div className="flex flex-wrap justify-center gap-8 items-center">
-                                {[
-                                    "Apple",
-                                    "Samsung",
-                                    "Realme",
-                                    "Vivo",
-                                    "Oppo",
-                                    "Xiaomi",
-                                    "Nothing",
-                                    "OnePlus",
-                                ].map((brand, i) => (
-                                    <motion.div
-                                        key={brand}
-                                        initial={{ opacity: 0, y: 20 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: i * 0.1 }}
-                                        whileHover={{ scale: 1.1, y: -5 }}
-                                        className="text-2xl font-semibold text-gray-600 hover:text-white transition-colors cursor-pointer"
-                                    >
-                                        {brand}
-                                    </motion.div>
-                                ))}
-                            </div>
-                        </motion.div>
-                    </FadeInWhenVisible>
-                </div>
-            </section>
-
-            {/* Trust Section */}
+            {/* Why Choose Us */}
             <section className="py-40 px-4 relative overflow-hidden">
                 <div className="max-w-5xl mx-auto text-center relative z-10">
                     <FadeInWhenVisible>
                         <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-8 tracking-tighter">
-                            Why people trust us
+                            Why choose us
                         </h2>
                         <p className="text-xl md:text-2xl text-gray-500 mb-20 font-light">
-                            15 years of delivering excellence
+                            Focused on what matters for everyday charging
                         </p>
                     </FadeInWhenVisible>
 
-                    <div className="grid md:grid-cols-3 gap-6 mt-20">
+                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-20">
                         {[
                             {
-                                title: "Authentic",
-                                desc: "100% original products only",
+                                title: "Quality",
+                                desc: "Dependable accessories built for daily charging performance.",
                                 icon: CheckCircle,
                             },
                             {
-                                title: "Affordable",
-                                desc: "Unmatched pricing in Kerala",
+                                title: "Product Range",
+                                desc: "Adapters, USB-A to Type-C, Type-C to Type-C, and fast charging cables.",
+                                icon: Layers,
+                            },
+                            {
+                                title: "Customer Support",
+                                desc: "Helpful assistance for retail orders, product info, and dealer enquiries.",
+                                icon: Package,
+                            },
+                            {
+                                title: "Value",
+                                desc: "Accessible pricing designed for everyday users and bulk buyers alike.",
                                 icon: DollarSign,
-                            },
-                            {
-                                title: "Reliable",
-                                desc: "Fast delivery, every time",
-                                icon: Clock,
-                            },
-                            {
-                                title: "Trusted",
-                                desc: "Thousands of happy customers",
-                                icon: Users,
-                            },
-                            {
-                                title: "Friendly",
-                                desc: "Human-first service",
-                                icon: MessageCircle,
-                            },
-                            {
-                                title: "Protected",
-                                desc: "6-month warranty included",
-                                icon: Shield,
                             },
                         ].map((item, index) => (
                             <TrustCard
@@ -349,8 +318,9 @@ const AboutUs = () => {
                             }}
                         >
                             <p className="text-xl md:text-2xl text-gray-400 italic font-light">
-                                "Trust is something we work for every day — and
-                                that's what keeps us growing."
+                                "Reliable charging accessories start with a
+                                commitment to quality, compatibility, and
+                                everyday value."
                             </p>
                         </motion.div>
                     </FadeInWhenVisible>
@@ -365,14 +335,14 @@ const AboutUs = () => {
                             Our Mission
                         </p>
                         <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight tracking-tight mb-12">
-                            To make premium accessories and used iPhones
-                            accessible to{" "}
+                            To provide reliable and{" "}
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-                                everyone in Kerala.
+                                accessible mobile accessories.
                             </span>
                         </h2>
                         <p className="text-2xl md:text-3xl text-gray-500 font-light">
-                            Quality shouldn't be expensive.
+                            Powering everyday connections with dependable
+                            quality.
                         </p>
                     </FadeInWhenVisible>
                 </div>
@@ -383,15 +353,15 @@ const AboutUs = () => {
                 <div className="relative z-10">
                     <FadeInWhenVisible>
                         <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-8 tracking-tight">
-                            This is just the{" "}
+                            Power every{" "}
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-                                beginning
+                                connection
                             </span>
                         </h2>
                         <p className="text-xl md:text-2xl text-gray-500 max-w-3xl mx-auto leading-relaxed font-light mb-12">
-                            From a small shop to a statewide supplier. We're
-                            committed to bringing better products, better
-                            service, and better value.
+                            Explore the Latsons Originals lineup of charging
+                            adapters, USB cables, Type-C cables, and mobile
+                            accessories.
                         </p>
                     </FadeInWhenVisible>
 
@@ -402,88 +372,13 @@ const AboutUs = () => {
                                 LATSONS ORIGINALS
                             </div>
                             <p className="text-gray-600 text-lg">
-                                Premium made accessible
+                                Powering Everyday Connections
                             </p>
                         </div>
                     </FadeInWhenVisible>
                 </div>
             </section>
         </div>
-    );
-};
-
-// Stat Card Component
-const StatCard = ({ number, suffix = "", label, delay }) => {
-    const ref = useRef(null);
-    const isInView = useInView(ref, { once: true, margin: "-100px" });
-    const [count, setCount] = React.useState(0);
-
-    React.useEffect(() => {
-        if (isInView) {
-            const target = parseInt(number);
-            const duration = 2000;
-            const steps = 60;
-            const increment = target / steps;
-            let current = 0;
-
-            const timer = setInterval(() => {
-                current += increment;
-                if (current >= target) {
-                    setCount(target);
-                    clearInterval(timer);
-                } else {
-                    setCount(Math.floor(current));
-                }
-            }, duration / steps);
-
-            return () => clearInterval(timer);
-        }
-    }, [isInView, number]);
-
-    return (
-        <motion.div
-            ref={ref}
-            initial={{ opacity: 0, y: 50 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay, ease: [0.6, 0.05, 0.01, 0.9] }}
-            whileHover={{ y: -12, scale: 1.02 }}
-            className="group text-center p-12 border border-white/10 rounded-2xl hover:border-white/30 transition-all duration-300 cursor-pointer relative overflow-hidden"
-        >
-            <div className="relative z-10">
-                <h3 className="text-6xl md:text-7xl font-bold text-white mb-4">
-                    {count}
-                    {suffix}
-                </h3>
-                <p className="text-xl text-gray-500 font-light">{label}</p>
-            </div>
-        </motion.div>
-    );
-};
-
-// Location Card Component
-const LocationCard = ({ location, index }) => {
-    const ref = useRef(null);
-    const isInView = useInView(ref, { once: true, margin: "-50px" });
-
-    return (
-        <motion.div
-            ref={ref}
-            initial={{ opacity: 0, scale: 0.8, y: 50 }}
-            animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
-            transition={{
-                duration: 0.8,
-                delay: index * 0.1,
-                ease: [0.6, 0.05, 0.01, 0.9],
-            }}
-            whileHover={{ scale: 1.05, y: -12, transition: { duration: 0.3 } }}
-            className="group relative overflow-hidden cursor-pointer"
-        >
-            <div className="relative p-12 md:p-16 rounded-3xl hover:border-white/30 transition-all duration-500 h-full flex items-center justify-center">
-                <h3 className="text-2xl md:text-2xl font-medium flex tracking-tighter text-center">
-                    <MapPin className="mt-1.5" /> {location}
-                </h3>
-            </div>
-        </motion.div>
     );
 };
 
@@ -522,13 +417,15 @@ const ProductCard = ({ title, description, icon: Icon, delay }) => {
                     {description}
                 </p>
 
-                <motion.div
-                    className="mt-8 inline-flex items-center gap-2 text-white font-medium"
-                    animate={{ x: isHovered ? 5 : 0 }}
-                    transition={{ duration: 0.3 }}
-                >
-                    Learn more <span>→</span>
-                </motion.div>
+                <Link to="/products">
+                    <motion.div
+                        className="mt-8 inline-flex items-center gap-2 text-white font-medium"
+                        animate={{ x: isHovered ? 5 : 0 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        Explore products <span>→</span>
+                    </motion.div>
+                </Link>
             </div>
         </motion.div>
     );

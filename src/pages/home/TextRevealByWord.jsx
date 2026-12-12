@@ -77,11 +77,11 @@ export default function TextRevealByWord({
     return (
         <>
             <h1 className="text-white text-center text-5xl sm:text-6xl -mb-40 sm:-mb-20 tracking-tighter mt-30">
-                Pure{" "}
+                Powering Your{" "}
                 <span className="italic font-extralight underline decoration-1 text-orange-500">
-                    Originals
+                    Everyday
                 </span>
-                <div className="br"></div> Always.
+                <div className="br"></div> Connections.
             </h1>
             <div ref={wrapperRef} className="relative -mb-40">
                 <div
