@@ -66,10 +66,13 @@ const Footer = () => {
             ></div>
 
             {/* TEXT BLOCK */}
-            <div className="text-amber-50 text-center md:text-left tracking-tight leading-tight flex flex-col mx-auto md:mx-0 font-extralight mb-5 mt-10 md:mb-3 max-w-[340px]">
-                <h1 className="text-5xl md:text-6xl font-bold tracking-tighter">
-                    Latsons Originals
-                    <span className="text-xl md:text-2xl pl-1 font-extralight">
+            <div className="text-amber-50 text-center md:text-left tracking-tight leading-tight flex flex-col mx-auto md:mx-0 font-extralight mb-5 mt-10 md:mb-3 max-w-[460px]">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl tracking-tighter uppercase whitespace-nowrap">
+                    <span className="font-bold">LATSONS</span>{" "}
+                    <span className="font-extralight">
+                        ORIGINALS
+                    </span>
+                    <span className="text-lg md:text-xl pl-1 font-extralight align-top">
                         ©
                     </span>
                 </h1>

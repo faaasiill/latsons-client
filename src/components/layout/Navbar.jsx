@@ -6,7 +6,6 @@ import React, {
     useEffect,
 } from "react";
 import { useAuth } from "../../context/AuthContext";
-import logo from "../../assets/Latsons.svg";
 import "./Navbar.css";
 import { Link, useLocation } from "react-router-dom";
 
@@ -16,7 +15,6 @@ export const Navbar = ({
     position = "right",
     colors = ["#B19EEF", "#5227FF"],
     className,
-    logoUrl = logo,
     menuButtonColor = "#fff",
     openMenuButtonColor = "#000",
     changeMenuColorOnOpen = true,
@@ -91,6 +89,8 @@ export const Navbar = ({
 
     const busyRef = useRef(false);
     const gsapInitRef = useRef(false);
+    const gsapInitPromiseRef = useRef(null);
+    const [gsapReady, setGsapReady] = useState(false);
 
     // AUTO-HIDE NAVBAR ON SCROLL
     const [isVisible, setIsVisible] = useState(true);
@@ -140,8 +140,15 @@ export const Navbar = ({
     }, [open]);
 
     const ensureGsapInit = useCallback(async () => {
-        const gsap = await loadGsap();
-        if (!gsapInitRef.current) {
+        if (gsapInitRef.current) {
+            return await loadGsap();
+        }
+        if (gsapInitPromiseRef.current) {
+            return await gsapInitPromiseRef.current;
+        }
+
+        gsapInitPromiseRef.current = (async () => {
+            const gsap = await loadGsap();
             const panel = panelRef.current;
             const preContainer = preLayersRef.current;
             const plusH = plusHRef.current;
@@ -156,15 +163,22 @@ export const Navbar = ({
                 preLayerElsRef.current = preLayers;
 
                 const offscreen = position === "left" ? -100 : 100;
-                gsap.set([panel, ...preLayers], { xPercent: offscreen });
+                gsap.set([panel, ...preLayers], { x: 0, xPercent: offscreen });
+                [panel, ...preLayers].forEach((el) =>
+                    el.classList.remove("sm-init-hidden")
+                );
                 gsap.set(plusH, { rotate: 0 });
                 gsap.set(plusV, { rotate: 90 });
                 gsap.set(icon, { rotate: 0 });
                 gsap.set(textInner, { yPercent: 0 });
             }
+
             gsapInitRef.current = true;
-        }
-        return gsap;
+            setGsapReady(true);
+            return gsap;
+        })();
+
+        return await gsapInitPromiseRef.current;
     }, [position]);
 
     // MENU TOGGLES
@@ -201,8 +215,8 @@ export const Navbar = ({
         layerStates.forEach((ls, i) => {
             tl.fromTo(
                 ls.el,
-                { xPercent: ls.start },
-                { xPercent: 0, duration: 0.5, ease: "power4.out" },
+                { x: 0, xPercent: ls.start },
+                { x: 0, xPercent: 0, duration: 0.5, ease: "power4.out" },
                 i * 0.07
             );
         });
@@ -211,8 +225,8 @@ export const Navbar = ({
 
         tl.fromTo(
             panel,
-            { xPercent: panelStart },
-            { xPercent: 0, duration: 0.65, ease: "power4.out" },
+            { x: 0, xPercent: panelStart },
+            { x: 0, xPercent: 0, duration: 0.65, ease: "power4.out" },
             panelInsert
         );
 
@@ -271,6 +285,7 @@ export const Navbar = ({
 
     const playClose = useCallback(async () => {
         openTlRef.current?.kill();
+        busyRef.current = false;
 
         const panel = panelRef.current;
         const layers = preLayerElsRef.current;
@@ -281,6 +296,7 @@ export const Navbar = ({
         const offscreen = position === "left" ? -100 : 100;
 
         closeTweenRef.current = gsap.to([...layers, panel], {
+            x: 0,
             xPercent: offscreen,
             duration: 0.32,
             ease: "power3.in",
@@ -353,14 +369,13 @@ export const Navbar = ({
         animateColor(next);
     }, [playOpen, playClose, animateIcon, animateColor]);
 
-    const offscreenClass =
-        position === "left" ? "-translate-x-full" : "translate-x-full";
+    const offscreenClass = gsapReady ? "" : "sm-init-hidden";
 
     // RENDER
     return (
         <div
             style={{
-                transform: isVisible ? "translateY(0)" : "translateY(-120px)",
+                transform: isVisible ? undefined : "translateY(-120px)",
                 transition: "transform 0.55s ease-out",
             }}
             className={`sm-scope z-[150] ${
@@ -392,9 +407,7 @@ export const Navbar = ({
                     {colors.slice(0, 3).map((c, i) => (
                         <div
                             key={i}
-                            className={`sm-prelayer absolute top-0 right-0 h-full w-full ${
-                                !gsapInitRef.current ? offscreenClass : ""
-                            }`}
+                            className={`sm-prelayer absolute top-0 right-0 h-full w-full ${offscreenClass}`}
                             style={{ background: c }}
                         />
                     ))}
@@ -402,8 +415,29 @@ export const Navbar = ({
 
                 {/* NAV HEADER */}
                 <header className="staggered-menu-header flex justify-between p-[2em] pointer-events-none z-20">
-                    <Link to="/" className="pointer-events-auto">
-                        <img src={logoUrl} width={110} height={28} alt="Logo" />
+                    <Link
+                        to="/"
+                        className="pointer-events-auto select-none inline-flex flex-col items-center gap-0.5"
+                    >
+                        <img
+                            src="/latsons_logo.svg"
+                            width={32}
+                            height={32}
+                            alt=""
+                            className={`w-7 h-7 sm:w-8 sm:h-8 object-contain transition-all duration-300 ${
+                                open ? "invert lg:invert-0" : ""
+                            }`}
+                        />
+                        <span
+                            className={`inline-flex items-baseline gap-[0.25em] text-sm sm:text-lg tracking-tighter uppercase leading-none transition-colors duration-300 ${
+                                open ? "text-black lg:text-white" : "text-white"
+                            }`}
+                        >
+                            <span className="font-bold">LATSONS</span>{" "}
+                            <span className="font-extralight">
+                                ORIGINALS
+                            </span>
+                        </span>
                     </Link>
 
                     {/* MENU TOGGLE BTN */}
@@ -437,10 +471,9 @@ export const Navbar = ({
                             />
                             <span
                                 ref={plusVRef}
-                                style={{
-                                    transform: "translate(-50%, -50%) rotate(90deg)",
-                                }}
-                                className="sm-icon-line absolute w-full h-[2px] bg-current"
+                                className={`sm-icon-line absolute w-full h-[2px] bg-current ${
+                                    gsapReady ? "" : "sm-icon-line-v-init"
+                                }`}
                             />
                         </span>
                     </button>
@@ -450,9 +483,7 @@ export const Navbar = ({
                 <aside
                     id="staggered-menu-panel"
                     ref={panelRef}
-                    className={`staggered-menu-panel absolute top-0 right-0 h-full bg-white flex flex-col p-[8em_2em_2em_2em] overflow-y-auto z-10 ${
-                        !gsapInitRef.current ? offscreenClass : ""
-                    }`}
+                    className={`staggered-menu-panel absolute top-0 right-0 h-full bg-white flex flex-col p-[8em_2em_2em_2em] overflow-y-auto z-10 ${offscreenClass}`}
                 >
                     <div className="sm-panel-inner flex-1 mt-10 flex flex-col gap-5">
                         <ul className="sm-panel-list flex flex-col gap-2">

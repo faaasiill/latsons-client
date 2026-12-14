@@ -33,15 +33,15 @@ const Hero = () => {
             <div className="absolute inset-0 flex justify-center items-center z-40 px-4 md:px-20">
                 <div className="flex flex-col gap-8 max-w-4xl items-center text-center">
                     <h1 className="gradient-text tracking-tighter text-3xl md:text-7xl font-extralight text-center">
-                        Stay Connected, Charge Faster.
+                        where the OGs meet
                     </h1>
                     <p className="text-gray-400 text-base md:text-xl font-light tracking-tight text-center max-w-xl">
                         Discover premium-quality charging adapters and cables designed to power your everyday devices.
                     </p>
                     <Link to={"/products"}>
                         <StarButton
-                            text="Explore Products"
-                            className="w-[165px] h-10 mx-auto"
+                            text="Shop Now"
+                            className="w-[100px] h-10 mx-auto"
                         />
                     </Link>
                 </div>

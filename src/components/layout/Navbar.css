@@ -141,6 +141,14 @@
     width: 100%;
     transform: translateX(0);
 }
+.sm-scope .sm-prelayer.sm-init-hidden,
+.sm-scope .staggered-menu-panel.sm-init-hidden {
+    visibility: hidden;
+    pointer-events: none;
+}
+.sm-scope .sm-icon-line-v-init {
+    transform: translate(-50%, -50%) rotate(90deg);
+}
 .sm-scope .sm-panel-inner {
     flex: 1;
     display: flex;
