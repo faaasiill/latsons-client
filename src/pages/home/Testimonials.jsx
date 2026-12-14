@@ -1,5 +1,10 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+
+const optimizeAvatar = (url) =>
+    url.includes("/image/upload/")
+        ? url.replace("/image/upload/", "/image/upload/w_80,h_80,c_fill,f_auto,q_auto/")
+        : url;
 
 const testimonials = [
     {
@@ -80,9 +85,11 @@ const TestimonialsColumn = ({
                                     <img
                                         width={40}
                                         height={40}
-                                        src={image}
+                                        src={optimizeAvatar(image)}
                                         alt={name}
-                                        className="h-10 w-10 rounded-full"
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="h-10 w-10 rounded-full object-cover"
                                     />
                                     <div className="flex flex-col">
                                         <div className="font-medium tracking-tight leading-5 text-white">
@@ -100,6 +107,18 @@ const TestimonialsColumn = ({
 };
 
 const Testimonials = () => {
+    const [isDesktop, setIsDesktop] = useState(() =>
+        typeof window !== "undefined" ? window.innerWidth >= 768 : true
+    );
+
+    useEffect(() => {
+        const mq = window.matchMedia("(min-width: 768px)");
+        const onChange = (e) => setIsDesktop(e.matches);
+        setIsDesktop(mq.matches);
+        mq.addEventListener("change", onChange);
+        return () => mq.removeEventListener("change", onChange);
+    }, []);
+
     const firstColumn = testimonials.slice(0, 3);
     const secondColumn = testimonials.slice(3, 6);
     const thirdColumn = testimonials.slice(6, 9);
@@ -127,41 +146,41 @@ const Testimonials = () => {
                     </p>
                 </motion.div>
 
-                {/* MOBILE */}
-                <div
-                    className="
-                    flex md:hidden justify-center gap-6 mt-10
-                    [mask-image:linear-gradient(to_bottom,transparent,black_25%,black_75%,transparent)]
-                    max-h-[740px] overflow-hidden
-                    "
-                >
-                    <TestimonialsColumn
-                        testimonials={testimonials}
-                        duration={35}
-                    />
-                </div>
-
-                {/* DESKTOP */}
-                <div
-                    className="
-                    hidden md:flex justify-center gap-6 mt-10
-                    [mask-image:linear-gradient(to_bottom,transparent,black_25%,black_75%,transparent)]
-                    max-h-[740px] overflow-hidden
-                    "
-                >
-                    <TestimonialsColumn
-                        testimonials={firstColumn}
-                        duration={28}
-                    />
-                    <TestimonialsColumn
-                        testimonials={secondColumn}
-                        duration={32}
-                    />
-                    <TestimonialsColumn
-                        testimonials={thirdColumn}
-                        duration={30}
-                    />
-                </div>
+                {!isDesktop ? (
+                    <div
+                        className="
+                        flex justify-center gap-6 mt-10
+                        [mask-image:linear-gradient(to_bottom,transparent,black_25%,black_75%,transparent)]
+                        max-h-[740px] overflow-hidden
+                        "
+                    >
+                        <TestimonialsColumn
+                            testimonials={testimonials}
+                            duration={35}
+                        />
+                    </div>
+                ) : (
+                    <div
+                        className="
+                        flex justify-center gap-6 mt-10
+                        [mask-image:linear-gradient(to_bottom,transparent,black_25%,black_75%,transparent)]
+                        max-h-[740px] overflow-hidden
+                        "
+                    >
+                        <TestimonialsColumn
+                            testimonials={firstColumn}
+                            duration={28}
+                        />
+                        <TestimonialsColumn
+                            testimonials={secondColumn}
+                            duration={32}
+                        />
+                        <TestimonialsColumn
+                            testimonials={thirdColumn}
+                            duration={30}
+                        />
+                    </div>
+                )}
             </div>
         </section>
     );

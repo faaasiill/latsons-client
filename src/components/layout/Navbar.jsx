@@ -1,22 +1,20 @@
 import React, {
     useCallback,
-    useLayoutEffect,
     useMemo,
     useRef,
     useState,
     useEffect,
 } from "react";
-import { gsap } from "gsap";
 import { useAuth } from "../../context/AuthContext";
 import logo from "../../assets/Latsons.svg";
 import "./Navbar.css";
 import { Link, useLocation } from "react-router-dom";
 
+const loadGsap = () => import("gsap").then((m) => m.gsap || m.default);
+
 export const Navbar = ({
     position = "right",
     colors = ["#B19EEF", "#5227FF"],
-    displaySocials = true,
-    displayItemNumbering = true,
     className,
     logoUrl = logo,
     menuButtonColor = "#fff",
@@ -83,24 +81,23 @@ export const Navbar = ({
     const iconRef = useRef(null);
 
     const textInnerRef = useRef(null);
-    const textWrapRef = useRef(null);
-    const [textLines, setTextLines] = useState(["Menu", "Close"]);
+    const [textLines] = useState(["Menu", "Close"]);
 
     const openTlRef = useRef(null);
     const closeTweenRef = useRef(null);
     const spinTweenRef = useRef(null);
-    const textCycleAnimRef = useRef(null);
     const colorTweenRef = useRef(null);
     const toggleBtnRef = useRef(null);
-    const itemEntranceTweenRef = useRef(null);
 
     const busyRef = useRef(false);
+    const gsapInitRef = useRef(false);
 
     // AUTO-HIDE NAVBAR ON SCROLL
     const [isVisible, setIsVisible] = useState(true);
     const lastScrollY = useRef(0);
-    const hideAfter = useRef(window.innerHeight);
-    const containerRef = useRef(null);
+    const hideAfter = useRef(
+        typeof window !== "undefined" ? window.innerHeight : 800
+    );
 
     const handleScroll = useCallback(() => {
         const currentY = window.scrollY;
@@ -120,15 +117,6 @@ export const Navbar = ({
         return () => window.removeEventListener("scroll", handleScroll);
     }, [handleScroll]);
 
-    useLayoutEffect(() => {
-        if (!containerRef.current) return;
-        gsap.to(containerRef.current, {
-            y: isVisible ? 0 : -120,
-            duration: 0.55,
-            ease: "power2.out",
-        });
-    }, [isVisible]);
-
     // MENU OPEN / CLOSE STATE HANDLING
     useEffect(() => {
         if (open) {
@@ -139,19 +127,21 @@ export const Navbar = ({
             document.body.style.right = "0";
             document.body.style.overflow = "hidden";
             document.body.dataset.scrollY = scrollY;
-        } else {
+        } else if (document.body.dataset.scrollY !== undefined) {
             const scrollY = document.body.dataset.scrollY || "0";
             document.body.style.position = "";
             document.body.style.top = "";
             document.body.style.left = "";
             document.body.style.right = "";
             document.body.style.overflow = "";
-            window.scrollTo(0, parseInt(scrollY || "0"));
+            delete document.body.dataset.scrollY;
+            window.scrollTo(0, parseInt(scrollY || "0", 10));
         }
     }, [open]);
 
-    useLayoutEffect(() => {
-        const ctx = gsap.context(() => {
+    const ensureGsapInit = useCallback(async () => {
+        const gsap = await loadGsap();
+        if (!gsapInitRef.current) {
             const panel = panelRef.current;
             const preContainer = preLayersRef.current;
             const plusH = plusHRef.current;
@@ -159,33 +149,26 @@ export const Navbar = ({
             const icon = iconRef.current;
             const textInner = textInnerRef.current;
 
-            if (!panel || !plusH || !plusV || !icon || !textInner) return;
+            if (panel && plusH && plusV && icon && textInner) {
+                const preLayers = preContainer
+                    ? Array.from(preContainer.querySelectorAll(".sm-prelayer"))
+                    : [];
+                preLayerElsRef.current = preLayers;
 
-            let preLayers = [];
-            if (preContainer) {
-                preLayers = Array.from(
-                    preContainer.querySelectorAll(".sm-prelayer")
-                );
+                const offscreen = position === "left" ? -100 : 100;
+                gsap.set([panel, ...preLayers], { xPercent: offscreen });
+                gsap.set(plusH, { rotate: 0 });
+                gsap.set(plusV, { rotate: 90 });
+                gsap.set(icon, { rotate: 0 });
+                gsap.set(textInner, { yPercent: 0 });
             }
-            preLayerElsRef.current = preLayers;
-
-            const offscreen = position === "left" ? -100 : 100;
-
-            gsap.set([panel, ...preLayers], { xPercent: offscreen });
-            gsap.set(plusH, { rotate: 0 });
-            gsap.set(plusV, { rotate: 90 });
-            gsap.set(icon, { rotate: 0 });
-            gsap.set(textInner, { yPercent: 0 });
-
-            if (toggleBtnRef.current) {
-                gsap.set(toggleBtnRef.current, { color: menuButtonColor });
-            }
-        });
-        return () => ctx.revert();
-    }, [menuButtonColor, position]);
+            gsapInitRef.current = true;
+        }
+        return gsap;
+    }, [position]);
 
     // MENU TOGGLES
-    const buildOpenTimeline = useCallback(() => {
+    const buildOpenTimeline = useCallback((gsap) => {
         const panel = panelRef.current;
         const layers = preLayerElsRef.current;
         if (!panel) return null;
@@ -245,41 +228,48 @@ export const Navbar = ({
             panelInsert + 0.15
         );
 
-        tl.to(
-            socialTitle,
-            { opacity: 1, duration: 0.5, ease: "power2.out" },
-            panelInsert + 0.4
-        );
-        tl.to(
-            socialLinks,
-            {
-                y: 0,
-                opacity: 1,
-                duration: 0.55,
-                ease: "power3.out",
-                stagger: { each: 0.08 },
-            },
-            panelInsert + 0.45
-        );
+        if (socialTitle) {
+            tl.to(
+                socialTitle,
+                { opacity: 1, duration: 0.5, ease: "power2.out" },
+                panelInsert + 0.4
+            );
+        }
+        if (socialLinks.length) {
+            tl.to(
+                socialLinks,
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.55,
+                    ease: "power3.out",
+                    stagger: { each: 0.08 },
+                },
+                panelInsert + 0.45
+            );
+        }
 
         openTlRef.current = tl;
         return tl;
-    }, [position]);
+    }, []);
 
-    const playOpen = useCallback(() => {
+    const playOpen = useCallback(async () => {
         if (busyRef.current) return;
         busyRef.current = true;
 
-        const tl = buildOpenTimeline();
+        const gsap = await ensureGsapInit();
+        const tl = buildOpenTimeline(gsap);
         if (tl) {
             tl.eventCallback("onComplete", () => {
                 busyRef.current = false;
             });
             tl.play(0);
+        } else {
+            busyRef.current = false;
         }
-    }, [buildOpenTimeline]);
+    }, [ensureGsapInit, buildOpenTimeline]);
 
-    const playClose = useCallback(() => {
+    const playClose = useCallback(async () => {
         openTlRef.current?.kill();
 
         const panel = panelRef.current;
@@ -287,6 +277,7 @@ export const Navbar = ({
 
         if (!panel) return;
 
+        const gsap = await ensureGsapInit();
         const offscreen = position === "left" ? -100 : 100;
 
         closeTweenRef.current = gsap.to([...layers, panel], {
@@ -299,32 +290,38 @@ export const Navbar = ({
                 setClosing(false);
             },
         });
-    }, [position]);
+    }, [position, ensureGsapInit]);
 
-    const animateIcon = useCallback((opening) => {
-        const h = plusHRef.current;
-        const v = plusVRef.current;
+    const animateIcon = useCallback(
+        async (opening) => {
+            const h = plusHRef.current;
+            const v = plusVRef.current;
+            if (!h || !v) return;
 
-        spinTweenRef.current?.kill();
+            const gsap = await ensureGsapInit();
+            spinTweenRef.current?.kill();
 
-        if (opening) {
-            spinTweenRef.current = gsap
-                .timeline()
-                .to(h, { rotate: 45, duration: 0.5 }, 0)
-                .to(v, { rotate: -45, duration: 0.5 }, 0);
-        } else {
-            spinTweenRef.current = gsap
-                .timeline()
-                .to(h, { rotate: 0, duration: 0.35 }, 0)
-                .to(v, { rotate: 90, duration: 0.35 }, 0);
-        }
-    }, []);
+            if (opening) {
+                spinTweenRef.current = gsap
+                    .timeline()
+                    .to(h, { rotate: 45, duration: 0.5 }, 0)
+                    .to(v, { rotate: -45, duration: 0.5 }, 0);
+            } else {
+                spinTweenRef.current = gsap
+                    .timeline()
+                    .to(h, { rotate: 0, duration: 0.35 }, 0)
+                    .to(v, { rotate: 90, duration: 0.35 }, 0);
+            }
+        },
+        [ensureGsapInit]
+    );
 
     const animateColor = useCallback(
-        (opening) => {
+        async (opening) => {
             const btn = toggleBtnRef.current;
             if (!btn) return;
 
+            const gsap = await ensureGsapInit();
             colorTweenRef.current?.kill();
 
             const targetColor = opening ? openMenuButtonColor : menuButtonColor;
@@ -337,7 +334,7 @@ export const Navbar = ({
                 });
             }
         },
-        [openMenuButtonColor, menuButtonColor, changeMenuColorOnOpen]
+        [openMenuButtonColor, menuButtonColor, changeMenuColorOnOpen, ensureGsapInit]
     );
 
     const toggleMenu = useCallback(() => {
@@ -356,10 +353,16 @@ export const Navbar = ({
         animateColor(next);
     }, [playOpen, playClose, animateIcon, animateColor]);
 
+    const offscreenClass =
+        position === "left" ? "-translate-x-full" : "translate-x-full";
+
     // RENDER
     return (
         <div
-            ref={containerRef}
+            style={{
+                transform: isVisible ? "translateY(0)" : "translateY(-120px)",
+                transition: "transform 0.55s ease-out",
+            }}
             className={`sm-scope z-[150] ${
                 isFixed
                     ? `fixed top-0 left-0 w-screen ${
@@ -389,7 +392,9 @@ export const Navbar = ({
                     {colors.slice(0, 3).map((c, i) => (
                         <div
                             key={i}
-                            className="sm-prelayer absolute top-0 right-0 h-full w-full translate-x-0"
+                            className={`sm-prelayer absolute top-0 right-0 h-full w-full ${
+                                !gsapInitRef.current ? offscreenClass : ""
+                            }`}
                             style={{ background: c }}
                         />
                     ))}
@@ -398,13 +403,17 @@ export const Navbar = ({
                 {/* NAV HEADER */}
                 <header className="staggered-menu-header flex justify-between p-[2em] pointer-events-none z-20">
                     <Link to="/" className="pointer-events-auto">
-                        <img src={logoUrl} width={110} alt="Logo" />
+                        <img src={logoUrl} width={110} height={28} alt="Logo" />
                     </Link>
 
                     {/* MENU TOGGLE BTN */}
                     <button
                         ref={toggleBtnRef}
+                        style={{ color: menuButtonColor }}
                         className="sm-toggle inline-flex items-center gap-[0.3rem] pointer-events-auto"
+                        onMouseEnter={() => {
+                            loadGsap();
+                        }}
                         onClick={toggleMenu}
                     >
                         <span className="sm-toggle-textWrap h-[1em] overflow-hidden">
@@ -428,6 +437,9 @@ export const Navbar = ({
                             />
                             <span
                                 ref={plusVRef}
+                                style={{
+                                    transform: "translate(-50%, -50%) rotate(90deg)",
+                                }}
                                 className="sm-icon-line absolute w-full h-[2px] bg-current"
                             />
                         </span>
@@ -438,7 +450,9 @@ export const Navbar = ({
                 <aside
                     id="staggered-menu-panel"
                     ref={panelRef}
-                    className="staggered-menu-panel absolute top-0 right-0 h-full bg-white flex flex-col p-[8em_2em_2em_2em] overflow-y-auto z-10"
+                    className={`staggered-menu-panel absolute top-0 right-0 h-full bg-white flex flex-col p-[8em_2em_2em_2em] overflow-y-auto z-10 ${
+                        !gsapInitRef.current ? offscreenClass : ""
+                    }`}
                 >
                     <div className="sm-panel-inner flex-1 mt-10 flex flex-col gap-5">
                         <ul className="sm-panel-list flex flex-col gap-2">

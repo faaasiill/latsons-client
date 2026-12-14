@@ -11,15 +11,17 @@ import { useEffect } from "react";
 const Footer = () => {
     useEffect(() => {
         const container = document.getElementById("comet-container");
+        const footer = container?.closest("footer");
+        if (!container || !footer) return;
+
+        let interval = null;
 
         function createComet() {
             const comet = document.createElement("div");
             comet.classList.add("comet");
 
             comet.style.left = Math.random() * 100 + "%";
-
             comet.style.animationDuration = 3 + Math.random() * 2 + "s";
-
             comet.style.height = 60 + Math.random() * 60 + "px";
 
             container.appendChild(comet);
@@ -27,9 +29,34 @@ const Footer = () => {
             setTimeout(() => comet.remove(), 5000);
         }
 
-        const interval = setInterval(createComet, 400);
+        const start = () => {
+            if (!interval) interval = setInterval(createComet, 400);
+        };
+        const stop = () => {
+            if (interval) {
+                clearInterval(interval);
+                interval = null;
+            }
+        };
 
-        return () => clearInterval(interval);
+        let observer;
+        if (typeof IntersectionObserver !== "undefined") {
+            observer = new IntersectionObserver(
+                ([entry]) => {
+                    if (entry.isIntersecting) start();
+                    else stop();
+                },
+                { rootMargin: "200px" }
+            );
+            observer.observe(footer);
+        } else {
+            start();
+        }
+
+        return () => {
+            stop();
+            observer?.disconnect();
+        };
     }, []);
     return (
         <footer className="relative mt-20 w-full overflow-hidden h-[550px] sm:h-[480px] md:h-[300px] md:w-[90%] md:mx-auto flex flex-col items-center md:items-start md:justify-center px-4 md:px-12">

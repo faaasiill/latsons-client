@@ -71,10 +71,13 @@ export default function Featured() {
         return products.map((product, index) => {
             const firstVariant = product.variants?.[0];
             const price = firstVariant?.price || 0;
-            const image =
+            const rawImage =
                 product.baseImages?.[0] ||
                 firstVariant?.images?.[0] ||
                 "";
+            const image = rawImage.includes("/image/upload/")
+                ? rawImage.replace("/image/upload/", "/image/upload/w_640,f_auto,q_auto/")
+                : rawImage;
             const subtitle =
                 product.description?.substring(0, 80) ||
                 product.keyFeatures?.[0] ||
@@ -424,12 +427,6 @@ export default function Featured() {
                     )}
                 </div>
             </div>
-
-            <style jsx>{`
-                div::-webkit-scrollbar {
-                    display: none;
-                }
-            `}</style>
         </div>
     );
 }

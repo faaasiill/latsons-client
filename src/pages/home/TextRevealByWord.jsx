@@ -81,7 +81,7 @@ export default function TextRevealByWord({
                 <span className="italic font-extralight underline decoration-1 text-orange-500">
                     Everyday
                 </span>
-                <div className="br"></div> Connections.
+                <br /> Connections.
             </h1>
             <div ref={wrapperRef} className="relative -mb-40">
                 <div

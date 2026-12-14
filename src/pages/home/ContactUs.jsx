@@ -29,6 +29,7 @@ const tabs = [
 
 export default function ContactUsIphone() {
     const [active, setActive] = useState("email");
+    const [loadBg, setLoadBg] = useState(false);
 
     const wrapperRef = useRef(null);
     const screenRef = useRef(null);
@@ -53,7 +54,28 @@ export default function ContactUsIphone() {
 
         scaleDevice();
         window.addEventListener("resize", scaleDevice);
-        return () => window.removeEventListener("resize", scaleDevice);
+
+        const el = wrapperRef.current;
+        let observer;
+        if (el && typeof IntersectionObserver !== "undefined") {
+            observer = new IntersectionObserver(
+                ([entry]) => {
+                    if (entry.isIntersecting) {
+                        setLoadBg(true);
+                        observer.disconnect();
+                    }
+                },
+                { rootMargin: "500px" }
+            );
+            observer.observe(el);
+        } else {
+            setLoadBg(true);
+        }
+
+        return () => {
+            window.removeEventListener("resize", scaleDevice);
+            observer?.disconnect();
+        };
     }, []);
 
     // FADE IN
@@ -289,7 +311,10 @@ export default function ContactUsIphone() {
                     ref={screenRef}
                     className="absolute inset-[6px] rounded-[50px] border border-[#151515] overflow-hidden"
                     style={{
-                        backgroundImage: `url("https://wallpapercg.com/media/ts_v/16588.webp")`,
+                        backgroundImage: loadBg
+                            ? `url("https://wallpapercg.com/media/ts_v/16588.webp")`
+                            : undefined,
+                        backgroundColor: "#0a0a0a",
                         backgroundSize: "cover",
                         backgroundPosition: "center",
                     }}

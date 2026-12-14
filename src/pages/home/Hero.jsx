@@ -1,7 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import SplitText from "../../components/text/SplitText";
 import StarButton from "../../components/button/StarBackground";
 
 import logo from "../../assets/latsons_logo.svg";
@@ -18,6 +16,8 @@ const Hero = () => {
             <img
                 src={logo}
                 alt="logo"
+                width={600}
+                height={600}
                 className="
                     absolute 
                     top-1/2 left-1/2
@@ -27,19 +27,14 @@ const Hero = () => {
                     pointer-events-none
                     z-20
                 "
-                style={{
-                    filter: "drop-shadow(0 0 25px rgba(255,255,255,0.5))",
-                }}
             />
 
             {/* HERO CONTENT */}
             <div className="absolute inset-0 flex justify-center items-center z-40 px-4 md:px-20">
                 <div className="flex flex-col gap-8 max-w-4xl items-center text-center">
-                    <SplitText
-                        text="Stay Connected, Charge Faster."
-                        data-speed="1.2"
-                        className="text-gray-300 tracking-tighter text-3xl md:text-7xl font-extralight text-center"
-                    />
+                    <h1 className="gradient-text tracking-tighter text-3xl md:text-7xl font-extralight text-center">
+                        Stay Connected, Charge Faster.
+                    </h1>
                     <p className="text-gray-400 text-base md:text-xl font-light tracking-tight text-center max-w-xl">
                         Discover premium-quality charging adapters and cables designed to power your everyday devices.
                     </p>
